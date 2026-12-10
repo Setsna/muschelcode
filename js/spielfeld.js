@@ -1,6 +1,7 @@
 // Muschelcode – Spielfeld zeichnen und den Roboter bewegen (nur Darstellung, keine Spielregeln).
-import { BILD, bild } from './symbole.js?v=2';
-import { feld } from './interpreter.js?v=2';
+import { BILD, bild } from './symbole.js?v=3';
+import { feld } from './interpreter.js?v=3';
+import { t, onLangChange } from './i18n.js?v=3';
 
 const WINKEL = { oben: 0, rechts: 90, unten: 180, links: 270 };
 
@@ -11,6 +12,7 @@ export class Spielfeld {
     this.zelle = 80;
     this.level = null;
     new ResizeObserver(() => this.passe()).observe(bereich);
+    onLangChange(() => this.beschreibe());
   }
 
   zeige(level) {
@@ -69,6 +71,8 @@ export class Spielfeld {
     this.x = s.x;
     this.y = s.y;
     this.winkel = WINKEL[s.blick];
+    this.blick = s.blick;
+    this.liegen = new Set(this.muschelEls.keys());
     for (const el of this.muschelEls.values()) el.classList.remove('weg');
     this.setzeRoboter(true);
   }
@@ -82,6 +86,8 @@ export class Spielfeld {
     const jetzt = ((this.winkel % 360) + 360) % 360;
     this.winkel += ((ziel - jetzt + 540) % 360) - 180;
     const liegen = new Set(z.muscheln);
+    this.blick = z.blick;
+    this.liegen = liegen;
     for (const [k, el] of this.muschelEls) el.classList.toggle('weg', !liegen.has(k));
     this.setzeRoboter(false);
   }
@@ -93,8 +99,20 @@ export class Spielfeld {
     this.huelle.classList.add('stoss');
   }
 
+  /** Spielfeld als Text für Screenreader (WCAG 1.1.1): Größe, Roboter, Muscheln, Felsen. */
+  beschreibe() {
+    if (!this.level) return;
+    const pos = (k) => { const [x, y] = k.split(',').map(Number); return t('feld.pos', { x: x + 1, y: y + 1 }); };
+    const muscheln = [...(this.liegen ?? [])].map(pos).join('; ') || t('feld.keine');
+    this.el.setAttribute('aria-label', t('spielfeld.beschreibung', {
+      b: this.level.breite, h: this.level.hoehe, x: this.x + 1, y: this.y + 1,
+      blick: t(`blick.${this.blick}`), muscheln, felsen: (this.level.felsen ?? []).length,
+    }));
+  }
+
   setzeRoboter(sofort) {
     if (!this.roboter) return;
+    this.beschreibe();
     this.roboter.classList.toggle('sofort', sofort);
     this.roboter.style.transform = `translate(${this.x * this.zelle}px, ${this.y * this.zelle}px) rotate(${this.winkel}deg)`;
     if (sofort) {

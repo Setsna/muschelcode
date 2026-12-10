@@ -1,8 +1,8 @@
 // Muschelcode – Start der App: Sprache, Level-Übersicht, Navigation, Gestensperre.
 // Nichts wird gespeichert (kein localStorage, keine Cookies). Neuladen = Neustart.
-import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=2';
-import { ladeLevel } from './level.js?v=2';
-import { Spiel } from './spiel.js?v=2';
+import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=3';
+import { ladeLevel } from './level.js?v=3';
+import { Spiel } from './spiel.js?v=3';
 
 initLang();
 applyStatic();
@@ -38,6 +38,8 @@ function schreibeTitel() {
   titelEl.textContent = document.body.dataset.screen === 'spiel' && aktuell
     ? t('level.titel', { id: aktuell.id })
     : t('app.name');
+  // unsichtbare Hauptüberschrift im Spiel (Überschriften-Navigation mit Screenreader)
+  if (aktuell) screens.spiel.querySelector('[data-role="spiel-titel"]').textContent = t('level.titel', { id: aktuell.id });
 }
 
 function zeigeStart() {

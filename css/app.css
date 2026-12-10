@@ -1,5 +1,7 @@
 /* Muschelcode – angelehnt an das Lernlagune-Designsystem (Navy, Weiß, Wasser).
-   Grundgerüst und Gestensperre aus dem Seepferdchen-Schach übernommen. */
+   Grundgerüst und Gestensperre aus dem Seepferdchen-Schach übernommen.
+   Aufbau: Schriften · Farben/Maße · Grundlagen · Knöpfe · Kopfzeile · Startbildschirm · Spielbildschirm
+   (Spielfeld, Panel, Karten, Programm, Kasten, Baustein, Steuerung) · Erfolg · Tipp · Infoseite · Textseiten. */
 
 @font-face {
   font-family: 'Andika';
@@ -16,17 +18,41 @@
   font-display: swap;
 }
 
+/* ---------- Farben und Maße ---------- */
 :root {
-  --tiefe: #0e2f45;
+  /* Grundfarben */
   --navy: #0b3155;
-  --welle: #2d6f98;
+  --navy-weich: #133c5a;
   --weiss: #ffffff;
   --sand: #f3efe3;
-  --fehler: #b3261e;
-  --links: #c8502a;         /* Karte „links drehen“ + linke Flosse (4,5:1 auf Weiß) */
-  --rechts: #1f63b5;        /* Karte „rechts drehen“ + rechte Flosse (6,0:1 auf Weiß; Koralle/Blau auch bei Rotschwäche gut unterscheidbar, tools/farben_pruefen.py) */
-  --aktiv: #f6c945;         /* laufende Karte */
+  --link: #1d5a80;
+  --rand: rgba(11, 49, 85, 0.25);
   --panel: rgba(255, 255, 255, 0.9);
+  --panel-dicht: rgba(255, 255, 255, 0.94);
+  /* Wasser-Verlauf im Hintergrund */
+  --wasser-oben: #e6f2ef;
+  --wasser-mitte: #a9d4e1;
+  --wasser-tief: #3f86a8;
+  --wasser-grund: #12425f;
+  /* Befehle – feste Bedeutung, auf Karten und an der Spielfigur gleich (Kontrast auf Weiß in Klammern) */
+  --links: #c8502a;         /* links drehen + linke Flosse (4,5:1) */
+  --rechts: #1f63b5;        /* rechts drehen + rechte Flosse (6,0:1); Koralle/Blau auch bei Rotschwäche unterscheidbar, tools/farben_pruefen.py */
+  --wdh: #6a3fa0;           /* Wiederholung (7,4:1) */
+  --wdh-hell: #f3edfa;
+  --baustein: #9c2a6b;      /* Baustein (7,1:1) */
+  --baustein-hell: #fcecf4;
+  /* Zustände */
+  --aktiv: #f6c945;         /* laufende Karte */
+  --ziel: #fff4cf;          /* hier landen neue Karten */
+  --fehler: #b3261e;
+  --fehler-hell: #f9d5d2;
+  --geloest: #e6eefa;
+  /* Spielfeld */
+  --feld: #e9f5f3;
+  --feld-fels: #dbe7ea;
+  --feld-linie: rgba(11, 49, 85, 0.18);
+  --feld-start: rgba(246, 201, 69, 0.28);
+
   --radius: 18px;
   --gap: 12px;
   --topbar-h: 64px;
@@ -34,6 +60,7 @@
   color: var(--navy);
 }
 
+/* ---------- Grundlagen ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -48,8 +75,8 @@ body {
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #e6f2ef 0%, #a9d4e1 45%, #3f86a8 85%, #12425f 100%);
-  background-color: #a9d4e1;
+  background: linear-gradient(180deg, var(--wasser-oben) 0%, var(--wasser-mitte) 45%, var(--wasser-tief) 85%, var(--wasser-grund) 100%);
+  background-color: var(--wasser-mitte);
   touch-action: manipulation;          /* kein Doppeltipp-Zoom */
   -webkit-user-select: none;
   user-select: none;
@@ -59,10 +86,22 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+::selection { background: var(--ziel); color: var(--navy); }
 img { -webkit-user-drag: none; }
 [hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Buttons ---------- */
+/* Listen dürfen mit einem Finger wischen (siehe Gestensperre in main.js) */
+.scroll-y { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+/* Ein Fokusrahmen für alle eigenen Bedienelemente */
+.btn:focus-visible, .level-btn:focus-visible, .karte:focus-visible, .platz:focus-visible,
+.zahl:focus-visible, .kasten-weg:focus-visible, .link-btn:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* ---------- Knöpfe ---------- */
 .btn {
   font: inherit;
   font-size: 20px;
@@ -82,12 +121,9 @@ img { -webkit-user-drag: none; }
 .btn .icon { width: 24px; height: 24px; flex: none; }
 .btn-ghost { background: rgba(255, 255, 255, 0.7); }
 .btn-primary { background: var(--navy); color: var(--weiss); }
-.btn-secondary { background: var(--weiss); border-color: rgba(11, 49, 85, 0.25); }
+.btn-secondary { background: var(--weiss); border-color: var(--rand); }
+.btn-klein { font-size: 17px; min-height: 48px; padding: 0 14px; border-color: var(--rand); }
 .btn:disabled { opacity: 0.4; cursor: default; }
-.btn:focus-visible, .level-btn:focus-visible {
-  outline: 3px solid var(--navy);
-  outline-offset: 2px;
-}
 .btn:not(:disabled):active { transform: scale(0.97); }
 
 /* ---------- Kopfzeile ---------- */
@@ -121,12 +157,27 @@ main { flex: 1; min-height: 0; display: flex; }
   gap: 16px;
   padding: 16px 24px 24px;
 }
+.start-kopf { display: flex; align-items: center; gap: 12px; }
+.start-roboter { width: clamp(64px, 11vw, 110px); height: auto; }
 .tagline {
   margin: 0;
   font-size: clamp(26px, 4.2vw, 40px);
   font-weight: 700;
   text-align: center;
 }
+.anleitung { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; counter-reset: schritt; }
+.anleitung li {
+  counter-increment: schritt;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border-radius: 999px; padding: 6px 16px 6px 8px; font-size: 18px;
+}
+.anleitung li::before {
+  content: counter(schritt);
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--navy); color: var(--weiss); font-weight: 700;
+}
+.anleitung .icon { width: 24px; height: 24px; }
+
 .welten {
   width: min(100%, 760px);
   flex: 1;
@@ -136,42 +187,34 @@ main { flex: 1; min-height: 0; display: flex; }
   flex-direction: column;
   gap: 16px;
 }
-.welt {
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 14px 18px 18px;
-}
+.welt { background: var(--panel); border-radius: var(--radius); padding: 14px 18px 18px; }
 .welt h2 { margin: 0 0 10px; font-size: 22px; }
 .welt-konzept { font-weight: 400; font-size: 18px; }
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 10px;
-}
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
 .level-btn {
+  position: relative;
   font: inherit;
   font-size: 22px;
   font-weight: 700;
   min-height: 72px;
   border-radius: 14px;
-  border: 2px solid rgba(11, 49, 85, 0.25);
+  border: 2px solid var(--rand);
   background: var(--weiss);
   color: var(--navy);
 }
-.level-btn.geloest { background: #e6eefa; border-color: var(--rechts); }
+.level-btn.geloest { background: var(--geloest); border-color: var(--rechts); }
 .level-btn.geloest::after { content: " ✓"; color: var(--rechts); }
+.level-btn .lupe { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; color: var(--wdh); } /* Fehlersuche-Level */
 .fehlermeldung { margin: 0; color: var(--fehler); font-size: 18px; font-weight: 700; }
 
-/* Listen dürfen mit einem Finger wischen (siehe Gestensperre in main.js) */
-.scroll-y { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.start-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+.link-btn { font: inherit; font-size: 20px; color: var(--navy); text-underline-offset: 4px; }
+button.link-btn { background: none; border: 0; padding: 8px 4px; text-decoration: underline; cursor: pointer; }
+.start-links .link-btn { background: var(--panel); border-radius: 999px; padding: 8px 16px; min-height: 48px; display: inline-flex; align-items: center; }
 
 /* ---------- Spielbildschirm ---------- */
 /* Quer: Spielfeld links, Karten rechts. Hoch: Spielfeld oben, Karten unten (IPAD-BEDIENUNG.md). */
-.screen-spiel {
-  display: flex;
-  gap: 16px;
-  padding: 4px 16px 16px;
-}
+.screen-spiel { display: flex; gap: 16px; padding: 4px 16px 16px; }
 .spielfeld-bereich {
   flex: 1 1 auto;
   min-width: 0;
@@ -188,13 +231,8 @@ main { flex: 1; min-height: 0; display: flex; }
   gap: 12px;
   min-height: 0;
 }
-@media (orientation: portrait) {
-  .screen-spiel { flex-direction: column; }
-  .spiel-panel { width: 100%; flex: 0 1 auto; }
-  .spielfeld-bereich { flex: 1 1 40%; }
-}
 
-/* Spielfeld: Zellgröße --zelle setzt spiel.js passend zum Platz */
+/* Spielfeld: Zellgröße --zelle setzt spielfeld.js passend zum Platz */
 .spielfeld {
   --zelle: 80px;
   position: relative;
@@ -204,20 +242,19 @@ main { flex: 1; min-height: 0; display: flex; }
   border-radius: 14px;
   overflow: hidden;
   border: 3px solid var(--navy);
-  background: #e9f5f3;
+  background: var(--feld);
 }
 .zelle {
-  border: 1px solid rgba(11, 49, 85, 0.18);
+  border: 1px solid var(--feld-linie);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--zelle) * 0.58);
-  line-height: 1;
 }
-.zelle.start { background: rgba(246, 201, 69, 0.28); }
-.zelle.fels { background: #9bb2bd; }
-.muschel { transition: transform 0.3s ease, opacity 0.3s ease; }
-.muschel.weg { transform: scale(0.2) translateY(-40%); opacity: 0; }
+.zelle.start { background: var(--feld-start); }
+.zelle.fels { background: var(--feld-fels); }
+.zelle .fels-bild { width: 90%; height: 90%; object-fit: contain; }
+.zelle .muschel { width: 70%; height: 70%; object-fit: contain; transition: transform 0.3s ease, opacity 0.3s ease; }
+.zelle .muschel.weg { transform: scale(0.2) translateY(-40%); opacity: 0; }
 
 .roboter {
   position: absolute;
@@ -230,8 +267,8 @@ main { flex: 1; min-height: 0; display: flex; }
   pointer-events: none;
   z-index: 2;
 }
-.roboter svg { width: 100%; height: 100%; display: block; }
 .roboter.sofort { transition: none; }
+.roboter img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .roboter-huelle { width: 100%; height: 100%; }
 .roboter-huelle.stoss { animation: stoss 0.45s ease; }
 @keyframes stoss {
@@ -253,11 +290,7 @@ main { flex: 1; min-height: 0; display: flex; }
 .status.fehler { color: var(--fehler); font-weight: 700; }
 .status.gut { color: var(--rechts); font-weight: 700; }
 
-.block {
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 10px 14px 14px;
-}
+.block { background: var(--panel); border-radius: var(--radius); padding: 10px 14px 14px; }
 .block-programm { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .block-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .block-titel { margin: 0 0 8px; font-size: 18px; }
@@ -265,7 +298,8 @@ main { flex: 1; min-height: 0; display: flex; }
 .zaehler { font-weight: 400; }
 .zaehler.voll { color: var(--fehler); font-weight: 700; }
 
-.palette { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Befehlskarten (Palette): alle in einer Zeile, damit für das Programm Höhe bleibt */
+.palette { display: flex; flex-wrap: nowrap; gap: 10px; }
 .karte {
   font: inherit;
   width: 92px;
@@ -283,14 +317,23 @@ main { flex: 1; min-height: 0; display: flex; }
   cursor: pointer;
   touch-action: manipulation;
 }
+.palette .karte { flex: 1 1 0; width: auto; min-width: 0; max-width: 104px; }
 .karte svg { width: 46px; height: 46px; }
-.karte-text { font-size: 15px; line-height: 1.1; text-align: center; color: var(--navy); }
+/* Nicht mitten im Wort trennen – nur an Leerzeichen und weichen Trennstellen (­ in den Texten) */
+.karte-text { font-size: 15px; line-height: 1.1; text-align: center; color: var(--navy); overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
 .karte[data-befehl="links"] { color: var(--links); }
 .karte[data-befehl="rechts"] { color: var(--rechts); }
+.karte[data-befehl="wdh"] { color: var(--wdh); }
+.karte[data-befehl="baustein"] { color: var(--baustein); }
 .karte:disabled { opacity: 0.4; cursor: default; }
 .karte:not(:disabled):active { transform: scale(0.95); }
-.karte:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+/* 6 Befehlskarten (Welt 3): etwas kompakter */
+.palette:has(> :nth-child(6)) { gap: 6px; }
+.palette:has(> :nth-child(6)) .karte { min-height: 82px; padding: 4px 2px; }
+.palette:has(> :nth-child(6)) .karte svg { width: 38px; height: 38px; }
+.palette:has(> :nth-child(6)) .karte-text { font-size: 13px; }
 
+/* Programm (auch Kasten-Inhalt und Baustein-Leiste) */
 .programm {
   list-style: none;
   margin: 8px 0 0;
@@ -303,22 +346,79 @@ main { flex: 1; min-height: 0; display: flex; }
   overflow-y: auto;
   flex: 1 1 auto;
 }
-.programm .karte { width: 64px; min-height: 64px; border-radius: 12px; border-width: 3px; padding: 4px; }
-.programm .karte svg { width: 40px; height: 40px; }
-.programm .karte.aktiv { background: var(--aktiv); box-shadow: 0 0 0 4px var(--aktiv); }
-.programm .karte.fehler { background: #f9d5d2; box-shadow: 0 0 0 4px var(--fehler); }
-.programm-leer { font-size: 17px; opacity: 0.75; margin: 0; align-self: center; }
+.programm .karte, .kasten-inhalt .karte { width: 64px; min-height: 64px; border-radius: 12px; border-width: 3px; padding: 4px; }
+.programm .karte svg, .kasten-inhalt .karte svg { width: 40px; height: 40px; }
+.karte.aktiv { background: var(--aktiv); box-shadow: 0 0 0 4px var(--aktiv); }
+.karte.fehler { background: var(--fehler-hell); box-shadow: 0 0 0 4px var(--fehler); }
 
-.btn-klein { font-size: 17px; min-height: 48px; padding: 0 14px; border-color: rgba(11, 49, 85, 0.25); }
+/* Das „+“: hier landen neue Karten */
+.platz {
+  font: inherit;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 3px dashed rgba(11, 49, 85, 0.35);
+  background: transparent;
+  color: rgba(11, 49, 85, 0.45);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.platz.aktiv { border-style: solid; border-color: var(--navy); background: var(--ziel); color: var(--navy); }
+
+/* Wiederholung: Kasten im Programm (nimmt eine ganze Zeile ein) */
+.programm > .kasten {
+  flex: 1 1 100%;
+  border: 3px solid var(--wdh);
+  border-radius: 16px;
+  padding: 6px 8px 8px;
+  background: var(--wdh-hell);
+}
+.kasten.ziel { box-shadow: 0 0 0 4px var(--ziel), 0 0 0 6px var(--navy); }
+.kasten.laeuft { background: var(--ziel); }
+.kasten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.kasten-inhalt { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.kasten-weg {
+  font: inherit; font-size: 20px; width: 44px; height: 44px; border-radius: 999px;
+  border: 2px solid var(--rand); background: var(--weiss); color: var(--navy); cursor: pointer;
+}
+/* Anzahl-Knopf „3×“ */
+.zahl {
+  font: inherit; font-size: 22px; font-weight: 700;
+  min-height: 48px; min-width: 96px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 999px; border: 3px solid var(--wdh); background: var(--weiss); color: var(--wdh); cursor: pointer;
+  touch-action: manipulation;
+}
+.zahl svg { width: 26px; height: 26px; }
+
+/* Baustein (Welt 3): eigene Leiste „Mein Baustein“ */
+.block-baustein { border: 3px solid var(--baustein); background: var(--baustein-hell); }
+.block-baustein.ziel { box-shadow: 0 0 0 4px var(--ziel), 0 0 0 6px var(--navy); }
+.block-baustein .block-titel { display: flex; align-items: center; gap: 6px; color: var(--baustein); }
+.block-symbol { width: 24px; height: 24px; }
+.block-baustein .programm { min-height: 64px; }
+
+/* Steuerung */
 .steuerung { display: flex; gap: 10px; flex-wrap: wrap; }
 .steuerung .btn { flex: 1 1 auto; }
 .btn-start { flex: 2 1 auto; font-size: 22px; font-weight: 700; min-height: 60px; }
 .btn-start .icon-stop { display: none; }
 .btn-start.laeuft .icon-play { display: none; }
 .btn-start.laeuft .icon-stop { display: block; }
-.screen-spiel.laeuft .palette, .screen-spiel.laeuft .programm, .screen-spiel.laeuft [data-action="leeren"] { pointer-events: none; }
+.screen-spiel.laeuft :is(.palette, .programm, .zahl, .platz, .kasten, [data-action="leeren"]) { pointer-events: none; }
 
-/* Erfolg */
+/* Hochformat: Spielfeld oben, Panel unten. Das Panel nimmt nur, was es braucht – das Spielfeld den Rest. */
+@media (orientation: portrait) {
+  .screen-spiel { flex-direction: column; }
+  .spiel-panel { width: 100%; flex: 0 0 auto; }
+  .spielfeld-bereich { flex: 1 1 0; }
+  .block-programm .programm { min-height: 72px; max-height: 240px; }
+}
+
+/* ---------- Erfolg ---------- */
 .overlay {
   position: fixed;
   inset: 0;
@@ -337,130 +437,12 @@ main { flex: 1; min-height: 0; display: flex; }
   width: 100%;
   text-align: center;
 }
-.dialog-titel { margin: 0 0 8px; font-size: 34px; }
-.dialog-text { margin: 0 0 20px; font-size: 20px; line-height: 1.4; }
-.dialog-knoepfe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-
-@media (prefers-reduced-motion: reduce) {
-  .roboter { transition-duration: 0.12s; }
-  .roboter-huelle.stoss { animation: none; }
-}
-
-/* ---------- Wiederholung: Kasten im Programm (Entscheidung 10.12.2026) ---------- */
-.karte[data-befehl="wdh"] { color: #6a3fa0; }               /* Wiederholung: lila (7,4:1 auf Weiß) */
-
-/* Das „+“: hier landen neue Karten */
-.platz {
-  font: inherit;
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  border: 3px dashed rgba(11, 49, 85, 0.35);
-  background: transparent;
-  color: rgba(11, 49, 85, 0.45);
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.platz.aktiv { border-style: solid; border-color: var(--navy); background: #fff4cf; color: var(--navy); }
-.platz:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-
-/* Kasten im Programm (nimmt eine ganze Zeile ein) */
-.programm > .kasten {
-  flex: 1 1 100%;
-  border: 3px solid #6a3fa0;
-  border-radius: 16px;
-  padding: 6px 8px 8px;
-  background: #f3edfa;
-}
-.kasten.ziel { box-shadow: 0 0 0 4px #fff4cf, 0 0 0 6px var(--navy); }
-.kasten.laeuft { background: #fff4cf; }
-.kasten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.kasten-inhalt { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.kasten-inhalt .karte { width: 64px; min-height: 64px; border-radius: 12px; padding: 4px; }
-.kasten-inhalt .karte svg { width: 40px; height: 40px; }
-.kasten-inhalt .karte.aktiv { background: var(--aktiv); box-shadow: 0 0 0 4px var(--aktiv); }
-.kasten-inhalt .karte.fehler { background: #f9d5d2; box-shadow: 0 0 0 4px var(--fehler); }
-.kasten-weg {
-  font: inherit; font-size: 20px; width: 48px; height: 48px; border-radius: 999px;
-  border: 2px solid rgba(11, 49, 85, 0.25); background: var(--weiss); color: var(--navy); cursor: pointer;
-}
-
-/* Anzahl-Knopf „3×“ im Kasten */
-.zahl {
-  font: inherit; font-size: 22px; font-weight: 700;
-  min-height: 52px; min-width: 96px; padding: 0 14px;
-  display: inline-flex; align-items: center; gap: 6px;
-  border-radius: 999px; border: 3px solid #6a3fa0; background: var(--weiss); color: #6a3fa0; cursor: pointer;
-  touch-action: manipulation;
-}
-.zahl svg { width: 26px; height: 26px; }
-.zahl:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-
-
-/* Befehlskarten teilen sich eine Zeile (bis 5 Karten), damit für das Programm Höhe bleibt */
-.palette { flex-wrap: nowrap; }
-.palette .karte { flex: 1 1 0; width: auto; min-width: 0; max-width: 104px; }
-.screen-spiel.laeuft .zahl, .screen-spiel.laeuft .platz, .screen-spiel.laeuft .kasten { pointer-events: none; }
-.karte-text { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
-
-/* Hochformat: Panel nimmt sich, was es braucht; das Spielfeld bekommt den Rest */
-@media (orientation: portrait) {
-  .spiel-panel { flex: 0 0 auto; }
-  .spielfeld-bereich { flex: 1 1 0; }
-  .block-programm .programm { min-height: 150px; max-height: 300px; }
-}
-
-/* ---------- Baustein (Welt 3): eigene Leiste „Mein Baustein“ ---------- */
-.karte[data-befehl="baustein"] { color: #9c2a6b; }          /* Magenta, 7,1:1 auf Weiß */
-.block-baustein { border: 3px solid #9c2a6b; background: #fcecf4; }
-.block-baustein.ziel { box-shadow: 0 0 0 4px #fff4cf, 0 0 0 6px var(--navy); }
-.block-baustein .block-titel { display: flex; align-items: center; gap: 6px; color: #9c2a6b; }
-.block-symbol { width: 24px; height: 24px; }
-.block-baustein .programm { min-height: 64px; }
-
-/* Nicht mitten im Wort trennen – nur an Leerzeichen und weichen Trennstellen (&shy; in den Texten) */
-.karte-text { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
-/* 6 Befehlskarten (Welt 3): etwas kompakter, damit alles in eine Zeile passt und das Programm Platz behält */
-.palette:has(> :nth-child(6)) { gap: 6px; }
-.palette:has(> :nth-child(6)) .karte { min-height: 82px; padding: 4px 2px; }
-.palette:has(> :nth-child(6)) .karte svg { width: 38px; height: 38px; }
-.palette:has(> :nth-child(6)) .karte-text { font-size: 13px; }
-.zahl { min-height: 48px; }
-.kasten-weg { width: 44px; height: 44px; }
-
-/* Fehlersuche-Level: Lupe am Level-Knopf */
-.level-btn { position: relative; }
-.level-btn .lupe { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; color: #6a3fa0; }
-
-/* ---------- Bilder im Spielfeld (Etappe 5) ---------- */
-.zelle.fels { background: #dbe7ea; }
-.zelle .fels-bild { width: 90%; height: 90%; object-fit: contain; }
-.zelle .muschel { width: 70%; height: 70%; object-fit: contain; }
-.roboter img { width: 100%; height: 100%; display: block; object-fit: contain; }
-
-/* ---------- Startbildschirm: Kopf + Anleitung ---------- */
-.start-kopf { display: flex; align-items: center; gap: 12px; }
-.start-roboter { width: clamp(64px, 11vw, 110px); height: auto; }
-.anleitung { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; counter-reset: schritt; }
-.anleitung li {
-  counter-increment: schritt;
-  display: flex; align-items: center; gap: 8px;
-  background: var(--panel); border-radius: 999px; padding: 6px 16px 6px 8px; font-size: 18px;
-}
-.anleitung li::before {
-  content: counter(schritt);
-  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--navy); color: var(--weiss); font-weight: 700;
-}
-.anleitung .icon { width: 24px; height: 24px; }
-
-/* ---------- Erfolg: Jubel-Roboter + eingesammelte Muscheln ---------- */
 .dialog-bild { width: 140px; height: auto; margin: -70px auto 0; display: block; }
+.dialog-titel { margin: 0 0 8px; font-size: 34px; }
 .muschel-reihe { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
 .muschel-reihe img { width: 36px; height: 36px; }
+.dialog-text { margin: 0 0 20px; font-size: 20px; line-height: 1.4; }
+.dialog-knoepfe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
 /* ---------- Tipp Stufe 2: kleine Karten in der Statuszeile ---------- */
 .mini-reihe { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
@@ -471,15 +453,11 @@ main { flex: 1; min-height: 0; display: flex; }
 .mini-karte svg { width: 20px; height: 20px; }
 .mini-karte[data-befehl="links"] { color: var(--links); }
 .mini-karte[data-befehl="rechts"] { color: var(--rechts); }
-.mini-karte[data-befehl="baustein"] { color: #9c2a6b; }
-.mini-kasten { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 2px solid #6a3fa0; border-radius: 9px; color: #6a3fa0; font-weight: 700; background: #f3edfa; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* ---------- Startbildschirm-Links (übernommen aus Fischtrio) ---------- */
-.start-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
-.link-btn { font: inherit; font-size: 20px; color: var(--navy); text-underline-offset: 4px; }
-button.link-btn { background: none; border: 0; padding: 8px 4px; text-decoration: underline; cursor: pointer; }
-.start-links .link-btn { background: var(--panel); border-radius: 999px; padding: 8px 16px; min-height: 48px; display: inline-flex; align-items: center; }
+.mini-karte[data-befehl="baustein"] { color: var(--baustein); }
+.mini-kasten {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
+  border: 2px solid var(--wdh); border-radius: 9px; color: var(--wdh); font-weight: 700; background: var(--wdh-hell);
+}
 
 /* ---------- Für Eltern & Lehrkräfte (scrollbar, Text markierbar) ---------- */
 .screen-info { display: flex; justify-content: center; padding: 8px 16px 16px; min-height: 0; }
@@ -488,13 +466,14 @@ button.link-btn { background: none; border: 0; padding: 8px 4px; text-decoration
   overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
   -webkit-user-select: text; user-select: text;
 }
-.info { background: rgba(255, 255, 255, 0.94); border-radius: 24px; padding: 24px 28px; font-size: 19px; line-height: 1.45; }
+.info { background: var(--panel-dicht); border-radius: 24px; padding: 24px 28px; font-size: 19px; line-height: 1.45; }
 .info h1 { margin: 0 0 8px; font-size: 30px; }
 .info h2 { margin: 22px 0 6px; font-size: 22px; }
 .info p, .info ul { margin: 0; }
+.info p, .doc p, .dialog-text, .status { text-wrap: pretty; } /* keine einzelnen Wörter in der letzten Zeile */
 .info li { margin: 4px 0; }
 .info-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 24px !important; }
-.info a, .doc a { color: #1d5a80; font-weight: 700; }
+.info a, .doc a { color: var(--link); font-weight: 700; }
 
 /* ---------- Eigenständige Textseiten (Datenschutz, Impressum): normal scrollbar ---------- */
 body.doc-page {
@@ -503,11 +482,18 @@ body.doc-page {
   background-attachment: fixed;
 }
 html:has(body.doc-page) { overflow: auto; height: auto; }
-.doc { display: block; max-width: 760px; margin: 24px auto; padding: 28px 32px; background: rgba(255, 255, 255, 0.94); border-radius: 24px; font-size: 18px; line-height: 1.5; }
-.doc-brand { margin: 0; font-weight: 700; color: #1d5a80; }
+.doc { display: block; max-width: 760px; margin: 24px auto; padding: 28px 32px; background: var(--panel-dicht); border-radius: 24px; font-size: 18px; line-height: 1.5; }
+.doc-brand { margin: 0; font-weight: 700; color: var(--link); }
 .doc h1 { margin: 4px 0 4px; font-size: 32px; }
 .doc h2 { margin: 26px 0 6px; font-size: 22px; }
-.doc-meta { margin-top: 0; color: #133c5a; }
-.doc-kids { background: #f3efe3; border-radius: 18px; padding: 4px 20px 12px; margin-top: 16px; }
+.doc-meta { margin-top: 0; color: var(--navy-weich); }
+.doc-kids { background: var(--sand); border-radius: 18px; padding: 4px 20px 12px; margin-top: 16px; }
 .doc hr { border: 0; border-top: 2px solid rgba(11, 49, 85, 0.15); margin: 32px 0; }
 .doc-links { margin-top: 32px; }
+
+/* ---------- Weniger Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .roboter { transition-duration: 0.12s; }
+  .roboter-huelle.stoss { animation: none; }
+  .zelle .muschel { transition-duration: 0.12s; }
+}

@@ -7,11 +7,11 @@
 //
 // Baustein (Welt 3, 10.12.2026): eigene Leiste „Mein Baustein“ mit einfachen Karten. Die Karte „Baustein“
 // im Programm (auch in einem Kasten) führt ihn aus. Im Baustein keine Baustein-Karte und kein Kasten.
-import { t, getLang, onLangChange } from './i18n.js?v=2';
-import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=2';
-import { kuerzesteFolge } from './loeser.js?v=2';
-import { Spielfeld } from './spielfeld.js?v=2';
-import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=2';
+import { t, getLang, onLangChange } from './i18n.js?v=3';
+import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=3';
+import { kuerzesteFolge } from './loeser.js?v=3';
+import { Spielfeld } from './spielfeld.js?v=3';
+import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=3';
 
 const LANGSAM = matchMedia('(prefers-reduced-motion: reduce)');
 const takt = () => (LANGSAM.matches ? 250 : 550);
@@ -46,14 +46,14 @@ export class Spiel {
     screen.querySelector('[data-action="schritt"]').addEventListener('click', () => this.schritt());
     screen.querySelector('[data-action="leeren"]').addEventListener('click', () => this.leeren());
     screen.querySelector('[data-action="tipp"]').addEventListener('click', () => this.tipp());
-    erfolgEl.querySelector('[data-action="nochmal"]').addEventListener('click', () => {
-      erfolgEl.hidden = true;
-      this.zuruecksetzen();
-      this.setzeStatus('spiel.bereit');
-    });
+    erfolgEl.querySelector('[data-action="nochmal"]').addEventListener('click', () => this.nochmal());
     erfolgEl.querySelector('[data-action="weiter"]').addEventListener('click', () => {
-      erfolgEl.hidden = true;
+      this.schliesseErfolg();
       this.onWeiter(this.naechsteId);
+    });
+    // Escape im Erfolgsfenster = „Nochmal“ (Tastatur, Schalterbedienung)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !erfolgEl.hidden) this.nochmal();
     });
     onLangChange(() => this.beschrifte());
   }
@@ -75,7 +75,6 @@ export class Spiel {
     this.ziel = this.haupt; // wohin neue Karten kommen: this.haupt, ein Kasten (box.befehle) oder this.baustein
     this.markiert = null;
     this.spielfeld.zeige(level);
-    this.$('spielfeld').setAttribute('aria-label', t('spielfeld.aria'));
     this.$('baustein-block').hidden = !this.mitBaustein;
     this.zeichnePalette();
     this.zeichneProgramm();
@@ -86,7 +85,26 @@ export class Spiel {
 
   verlasse() {
     this.stoppeTimer();
+    this.schliesseErfolg();
+  }
+
+  /** Erfolgsfenster ist modal: Dahinter ist nichts bedienbar (inert), bis es zu ist. */
+  oeffneErfolg() {
+    for (const el of document.querySelectorAll('body > header, body > main')) el.inert = true;
+    this.erfolgEl.hidden = false;
+    this.erfolgEl.querySelector('[data-action="weiter"]').focus();
+  }
+
+  schliesseErfolg() {
     this.erfolgEl.hidden = true;
+    for (const el of document.querySelectorAll('body > header, body > main')) el.inert = false;
+  }
+
+  nochmal() {
+    this.schliesseErfolg();
+    this.zuruecksetzen();
+    this.setzeStatus('spiel.bereit');
+    this.screen.querySelector('[data-action="start"]').focus();
   }
 
   // ---------- Programm-Modell ----------
@@ -271,8 +289,8 @@ export class Spiel {
     this.zuruecksetzen();
     this.lauf = ausfuehren(this.level, this.programm());
     this.modus = 'laeuft';
-    this.setzeLaeuft(true);
     this.setzeStatus('spiel.laeuft');
+    this.setzeLaeuft(true);
     let i = 0;
     const tick = () => {
       const s = this.zeigeSchritt(i++);
@@ -342,8 +360,7 @@ export class Spiel {
     const reihe = this.erfolgEl.querySelector('[data-role="erfolg-muscheln"]');
     reihe.replaceChildren(...this.level.muscheln.map(() => bild(BILD.muschel)));
     this.beschrifteErfolg();
-    this.erfolgEl.hidden = false;
-    this.erfolgEl.querySelector('[data-action="weiter"]').focus();
+    this.oeffneErfolg();
   }
 
   beschrifteErfolg() {
@@ -445,6 +462,7 @@ export class Spiel {
   }
 
   setzeLaeuft(an) {
+    this.$('status').setAttribute('aria-live', an ? 'off' : 'polite');
     this.screen.classList.toggle('laeuft', an);
     const b = this.screen.querySelector('[data-action="start"]');
     b.classList.toggle('laeuft', an);
@@ -485,7 +503,6 @@ export class Spiel {
 
   beschrifte() {
     if (!this.level) return;
-    this.$('spielfeld').setAttribute('aria-label', t('spielfeld.aria'));
     this.zeichneProgramm();
     this.zeigeStatus();
     this.setzeLaeuft(this.modus === 'laeuft');

@@ -17,10 +17,10 @@ export const BEFEHL_SYMBOL = {
 // Der Roboter schaut im Bild nach oben; linke Flosse korallrot, rechte blau – wie die Karten
 // „links drehen“ / „rechts drehen“ (Hilfe beim relativen Drehen).
 export const BILD = {
-  roboter: 'img/roboter.png',
-  jubel: 'img/roboter-jubel.png',
-  muschel: 'img/muschel.png',
-  felsen: ['img/fels-1.png', 'img/fels-2.png'],
+  roboter: 'img/roboter.webp',
+  jubel: 'img/roboter-jubel.webp',
+  muschel: 'img/muschel.webp',
+  felsen: ['img/fels-1.webp', 'img/fels-2.webp'],
 };
 
 /** <img> ohne Ziehen/Markieren (iPad). alt leer: Bilder sind Schmuck, das Spielfeld hat ein aria-label. */
