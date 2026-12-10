@@ -11,7 +11,7 @@ import { t, getLang, onLangChange } from './i18n.js?v=1';
 import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=1';
 import { kuerzesteFolge } from './loeser.js?v=1';
 import { Spielfeld } from './spielfeld.js?v=1';
-import { BEFEHL_SYMBOL } from './symbole.js?v=1';
+import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=1';
 
 const LANGSAM = matchMedia('(prefers-reduced-motion: reduce)');
 const takt = () => (LANGSAM.matches ? 250 : 550);
@@ -71,6 +71,7 @@ export class Spiel {
     // Fehlersuche-Level: startet mit dem vorgegebenen (fehlerhaften) Programm
     this.haupt = (level.vorgabe?.haupt ?? []).map((b) => (istWdh(b) ? { wdh: b.wdh, befehle: [...b.befehle] } : b));
     this.baustein = [...(level.vorgabe?.baustein ?? [])];
+    this.tippStufe = 0;
     this.ziel = this.haupt; // wohin neue Karten kommen: this.haupt, ein Kasten (box.befehle) oder this.baustein
     this.markiert = null;
     this.spielfeld.zeige(level);
@@ -338,6 +339,8 @@ export class Spiel {
     }
     this.setzeStatus('ergebnis.geschafft', {}, 'gut');
     this.erfolgKey = key;
+    const reihe = this.erfolgEl.querySelector('[data-role="erfolg-muscheln"]');
+    reihe.replaceChildren(...this.level.muscheln.map(() => bild(BILD.muschel)));
     this.beschrifteErfolg();
     this.erfolgEl.hidden = false;
     this.erfolgEl.querySelector('[data-action="weiter"]').focus();
@@ -348,10 +351,51 @@ export class Spiel {
     this.erfolgEl.querySelector('[data-role="weiter-text"]').textContent = t(this.naechsteId ? 'btn.next' : 'btn.toOverview');
   }
 
+  /** Tipp in zwei Stufen (P-11): 1 = Satz aus der Level-Datei, 2 = Anfang der Lösung bzw. der Baustein. Nie die ganze Lösung. */
   tipp() {
     if (this.modus === 'laeuft') return;
-    this.statusInfo = { tipp: true };
+    this.tippStufe = Math.min((this.tippStufe ?? 0) + 1, this.level.muster ? 2 : 1);
+    this.statusInfo = { tipp: this.tippStufe };
     this.zeigeStatus();
+  }
+
+  /** Was Tipp Stufe 2 zeigt: in Welt 3 den Baustein, sonst die erste Hälfte des Hauptprogramms. */
+  tippTeil() {
+    const m = this.level.muster;
+    if (m.baustein?.length) return { key: 'tipp.baustein', karten: m.baustein };
+    const h = m.haupt;
+    if (h.length >= 2) return { key: 'tipp.anfang', karten: h.slice(0, Math.ceil(h.length / 2)) };
+    // Nur ein Kasten: halber Inhalt, Zahl verborgen
+    const k = h[0];
+    if (istWdh(k)) return { key: 'tipp.anfang', karten: [{ wdh: '?', befehle: k.befehle.slice(0, Math.ceil(k.befehle.length / 2)) }] };
+    return { key: 'tipp.anfang', karten: [] };
+  }
+
+  miniKarten(liste) {
+    const reihe = document.createElement('span');
+    reihe.className = 'mini-reihe';
+    const namen = [];
+    for (const b of liste) {
+      if (istWdh(b)) {
+        const k = document.createElement('span');
+        k.className = 'mini-kasten';
+        k.append(`${b.wdh}× `, this.miniKarten(b.befehle));
+        reihe.append(k);
+        namen.push(`${b.wdh}× (${b.befehle.map((x) => t(`befehl.${x}`)).join(', ')})`);
+      } else {
+        const k = document.createElement('span');
+        k.className = 'mini-karte';
+        k.dataset.befehl = b;
+        k.innerHTML = BEFEHL_SYMBOL[b];
+        reihe.append(k);
+        namen.push(t(`befehl.${b}`));
+      }
+    }
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = namen.join(', ').replace(/\u00AD/g, '');
+    reihe.append(sr);
+    return reihe;
   }
 
   /** Zurück auf Start: Roboter, Muscheln, Markierungen. Das Programm bleibt. */
@@ -422,8 +466,14 @@ export class Spiel {
     const el = this.$('status');
     const s = this.statusInfo;
     if (!s) return;
+    if (s.tipp === 2) {
+      const teil = this.tippTeil();
+      el.replaceChildren(`${t('tipp.label')} ${t(teil.key)} `, this.miniKarten(teil.karten));
+      el.className = 'status';
+      return;
+    }
     if (s.tipp) {
-      el.textContent = `${t('tipp.label')} ${this.level.tipp[getLang()]}`;
+      el.textContent = `${t('tipp.label')} ${this.level.tipp[getLang()]}${this.level.muster ? ` ${t('tipp.mehr')}` : ''}`;
       el.className = 'status';
       return;
     }

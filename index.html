@@ -38,7 +38,15 @@
   <main>
     <!-- Startbildschirm: Level-Übersicht nach Welten (alle Level offen, nichts wird gespeichert) -->
     <section id="screen-start" class="screen screen-start">
-      <h1 class="tagline" data-i18n="app.tagline">Programmiere den Tauchroboter!</h1>
+      <div class="start-kopf">
+        <img class="start-roboter" src="img/roboter-jubel.png" alt="" draggable="false">
+        <h1 class="tagline" data-i18n="app.tagline">Programmiere den Tauchroboter!</h1>
+      </div>
+      <ol class="anleitung">
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="start.schritt1">Befehle antippen</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg><span data-i18n="start.schritt2">Start drücken</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="start.schritt3">Fehler finden, verbessern</span></li>
+      </ol>
       <div class="welten scroll-y" data-role="welten"></div>
       <p class="fehlermeldung" data-role="ladefehler" role="alert" hidden></p>
     </section>
@@ -71,7 +79,7 @@
         <!-- Welt 3: eigener Baustein -->
         <div class="block block-baustein" data-role="baustein-block" hidden>
           <h2 class="block-titel">
-            <svg class="block-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4a2.5 2.5 0 1 1 5 0h4v4a2.5 2.5 0 1 1 0 5v2H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+            <svg class="block-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h4a2.2 2.2 0 1 1 4.4 0H18v4.4a2.2 2.2 0 1 1 0 4.4V19h-4.6a2.2 2.2 0 1 0-4.4 0H5v-4.2a2.2 2.2 0 1 0 0-4.4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
             <span data-i18n="spiel.bausteinTitel">Mein Baustein</span>
           </h2>
           <ol class="programm scroll-y" data-role="baustein"></ol>
@@ -99,7 +107,9 @@
   <!-- Erfolg -->
   <div class="overlay" data-role="erfolg" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="erfolg-titel">
+      <img class="dialog-bild" src="img/roboter-jubel.png" alt="" draggable="false">
       <h2 id="erfolg-titel" class="dialog-titel" data-i18n="erfolg.titel">Geschafft!</h2>
+      <div class="muschel-reihe" data-role="erfolg-muscheln" aria-hidden="true"></div>
       <p class="dialog-text" data-role="erfolg-text"></p>
       <div class="dialog-knoepfe">
         <button type="button" class="btn btn-secondary" data-action="nochmal">

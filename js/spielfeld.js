@@ -1,5 +1,5 @@
 // Muschelcode – Spielfeld zeichnen und den Roboter bewegen (nur Darstellung, keine Spielregeln).
-import { ROBOTER_SVG, MUSCHEL, FELS } from './symbole.js?v=1';
+import { BILD, bild } from './symbole.js?v=1';
 import { feld } from './interpreter.js?v=1';
 
 const WINKEL = { oben: 0, rechts: 90, unten: 180, links: 270 };
@@ -27,7 +27,7 @@ export class Spielfeld {
         const k = feld(x, y);
         if (felsen.has(k)) {
           z.classList.add('fels');
-          z.textContent = FELS;
+          z.append(bild(BILD.felsen[(x * 3 + y) % 2], 'fels-bild')); // zwei Felsformen im Wechsel
         }
         if (x === level.start.x && y === level.start.y) z.classList.add('start');
         this.el.append(z);
@@ -35,15 +35,16 @@ export class Spielfeld {
     }
     for (const m of level.muscheln) {
       const zelle = this.el.children[m.y * level.breite + m.x];
-      const s = document.createElement('span');
-      s.className = 'muschel';
-      s.textContent = MUSCHEL;
+      const s = bild(BILD.muschel, 'muschel');
       zelle.append(s);
       this.muschelEls.set(feld(m.x, m.y), s);
     }
     this.roboter = document.createElement('div');
     this.roboter.className = 'roboter';
-    this.roboter.innerHTML = `<div class="roboter-huelle">${ROBOTER_SVG}</div>`;
+    const huelle = document.createElement('div');
+    huelle.className = 'roboter-huelle';
+    huelle.append(bild(BILD.roboter));
+    this.roboter.append(huelle);
     this.huelle = this.roboter.firstElementChild;
     this.el.append(this.roboter);
     this.setzeZurueck();
