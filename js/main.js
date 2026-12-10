@@ -76,7 +76,14 @@ function zeichneUebersicht() {
       b.className = 'level-btn';
       b.classList.toggle('geloest', geloest.has(l.id));
       b.textContent = l.id;
-      b.setAttribute('aria-label', t(geloest.has(l.id) ? 'level.aria.geloest' : 'level.aria', { id: l.id }));
+      let aria = t(geloest.has(l.id) ? 'level.aria.geloest' : 'level.aria', { id: l.id });
+      if (l.vorgabe) {
+        // Fehlersuche-Level: kleine Lupe am Knopf
+        b.classList.add('fehlersuche');
+        b.insertAdjacentHTML('beforeend', '<svg class="lupe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>');
+        aria += `, ${t('level.fehlersuche')}`;
+      }
+      b.setAttribute('aria-label', aria);
       b.addEventListener('click', () => oeffneLevel(l.id));
       grid.append(b);
     }

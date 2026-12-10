@@ -430,3 +430,7 @@ main { flex: 1; min-height: 0; display: flex; }
 .palette:has(> :nth-child(6)) .karte-text { font-size: 13px; }
 .zahl { min-height: 48px; }
 .kasten-weg { width: 44px; height: 44px; }
+
+/* Fehlersuche-Level: Lupe am Level-Knopf */
+.level-btn { position: relative; }
+.level-btn .lupe { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; color: #6a3fa0; }

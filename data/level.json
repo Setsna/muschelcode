@@ -421,7 +421,11 @@
         "aufheben",
         "wdh"
       ],
-      "maxKarten": 4,
+      "maxKarten": 5,
+      "tipp": {
+        "de": "So viele Karten hast du nicht. Leg einen Kasten mit „wiederhole“ und stell die Zahl ein.",
+        "en": "You do not have that many cards. Put in a box with “repeat” and set the number."
+      },
       "muster": {
         "haupt": [
           {
@@ -432,14 +436,165 @@
           },
           "aufheben"
         ]
-      },
-      "tipp": {
-        "de": "So viele Karten hast du nicht. Lass den Roboter eine Karte mehrmals machen.",
-        "en": "You do not have that many cards. Let the robot do one card several times."
       }
     },
     {
       "id": "2-2",
+      "welt": 2,
+      "breite": 8,
+      "hoehe": 4,
+      "start": {
+        "x": 0,
+        "y": 3,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "felsen": [],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Erst ein langes Stück, dann abbiegen. Tippe auf das + im Programm, um nach dem Kasten weiterzumachen.",
+        "en": "First a long stretch, then turn. Tap the + in the programme to carry on after the box."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 6,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "links",
+          {
+            "wdh": 2,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "2-3",
+      "welt": 2,
+      "breite": 7,
+      "hoehe": 3,
+      "start": {
+        "x": 0,
+        "y": 1,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "felsen": [],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 6,
+      "tipp": {
+        "de": "Was tut der Roboter bis zur ersten Muschel? Genau das wiederholt sich.",
+        "en": "What does the robot do to reach the first shell? Exactly that repeats."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 3,
+            "befehle": [
+              "vor",
+              "vor",
+              "aufheben"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2-4",
+      "welt": 2,
+      "breite": 7,
+      "hoehe": 7,
+      "start": {
+        "x": 0,
+        "y": 6,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Zwei lange Strecken – du darfst zwei Kästen benutzen.",
+        "en": "Two long stretches – you can use two boxes."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 6,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "rechts",
+          {
+            "wdh": 5,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "2-5",
       "welt": 2,
       "breite": 6,
       "hoehe": 6,
@@ -471,7 +626,11 @@
         "aufheben",
         "wdh"
       ],
-      "maxKarten": 6,
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Der Weg ist eine Treppe. Welche Karten brauchst du für eine Stufe?",
+        "en": "The path is a staircase. Which cards do you need for one step?"
+      },
       "muster": {
         "haupt": [
           {
@@ -485,10 +644,267 @@
           },
           "aufheben"
         ]
+      }
+    },
+    {
+      "id": "2-6",
+      "welt": 2,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 1,
+        "y": 1,
+        "blick": "unten"
       },
+      "muscheln": [
+        {
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
       "tipp": {
-        "de": "Der Weg ist eine Treppe. Welche Karten wiederholen sich bei jeder Stufe?",
-        "en": "The path is a staircase. Which cards repeat on every step?"
+        "de": "Der Roboter fährt einmal um den Felsblock. Er schaut nach unten – wo ist für ihn links?",
+        "en": "The robot drives round the rocks. It is facing down – where is left for it?"
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 3,
+            "befehle": [
+              "vor",
+              "vor",
+              "vor",
+              "links"
+            ]
+          },
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "2-7",
+      "welt": 2,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "felsen": [],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Auf jeder Stufe liegt eine Muschel. Was gehört alles in den Kasten?",
+        "en": "There is a shell on every step. What goes into the box?"
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 4,
+            "befehle": [
+              "vor",
+              "links",
+              "aufheben",
+              "vor",
+              "rechts"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "2-8",
+      "welt": 2,
+      "breite": 7,
+      "hoehe": 5,
+      "start": {
+        "x": 0,
+        "y": 4,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Zähl die Felder genau. Stimmen die Zahlen in den Kästen?",
+        "en": "Count the squares carefully. Are the numbers in the boxes right?"
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 5,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "links",
+          {
+            "wdh": 3,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "aufheben"
+        ]
+      },
+      "vorgabe": {
+        "haupt": [
+          {
+            "wdh": 4,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "links",
+          {
+            "wdh": 3,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "2-9",
+      "welt": 2,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 1,
+        "y": 4,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 8,
+      "tipp": {
+        "de": "Ein Rundkurs mit Muscheln an den Ecken. Eine Seite plus Ecke – und das dreimal.",
+        "en": "A round course with shells in the corners. One side plus a corner – three times."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 3,
+            "befehle": [
+              "vor",
+              "vor",
+              "vor",
+              "rechts",
+              "aufheben"
+            ]
+          }
+        ]
       }
     },
     {

@@ -68,8 +68,9 @@ export class Spiel {
     this.level = level;
     this.naechsteId = naechsteId;
     this.kuerzeste = kuerzesteFolge(level);
-    this.haupt = [];
-    this.baustein = [];
+    // Fehlersuche-Level: startet mit dem vorgegebenen (fehlerhaften) Programm
+    this.haupt = (level.vorgabe?.haupt ?? []).map((b) => (istWdh(b) ? { wdh: b.wdh, befehle: [...b.befehle] } : b));
+    this.baustein = [...(level.vorgabe?.baustein ?? [])];
     this.ziel = this.haupt; // wohin neue Karten kommen: this.haupt, ein Kasten (box.befehle) oder this.baustein
     this.markiert = null;
     this.spielfeld.zeige(level);
@@ -79,7 +80,7 @@ export class Spiel {
     this.zeichneProgramm();
     this.modus = 'bereit';
     this.setzeLaeuft(false);
-    this.setzeStatus(this.startHinweis());
+    this.setzeStatus(level.vorgabe ? 'spiel.fehlersuche' : this.startHinweis());
   }
 
   verlasse() {
@@ -331,6 +332,7 @@ export class Spiel {
       // Kürzeste Lösung MIT Wiederholung/Baustein kennen wir erst ab Etappe 4 – darum nur „weniger?“, wenn die Musterlösung kürzer ist.
       const muster = this.level.muster ? kartenZahl(this.level.muster) : Infinity;
       key = n > muster ? 'erfolg.kuerzer' : 'erfolg.gut';
+      if (this.level.vorgabe) key = 'erfolg.repariert';
     } else {
       key = this.kuerzeste && n > this.kuerzeste.length ? 'erfolg.kuerzer' : 'erfolg.kuerzest';
     }
