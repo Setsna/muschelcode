@@ -1,5 +1,5 @@
 {
-  "hinweis": "Welt 1 fertig (Etappe 4). 2-1, 2-2, 3-1 = alte Test-Level aus Etappe 3, werden beim Bau von Welt 2/3 ersetzt. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
+  "hinweis": "Alle 26 Level (Etappe 4). Erzeugt mit tools/welt1_bauen.mjs, welt2_bauen.mjs, welt3_bauen.mjs. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
   "level": [
     {
       "id": "1-1",
@@ -952,7 +952,11 @@
         "aufheben",
         "baustein"
       ],
-      "maxKarten": 8,
+      "maxKarten": 10,
+      "tipp": {
+        "de": "Zu jeder Muschel ist es gleich weit. Bau dir einen Baustein für „hinfahren und aufheben“.",
+        "en": "Every shell is the same distance away. Build a block for “drive there and pick up”."
+      },
       "muster": {
         "haupt": [
           "baustein",
@@ -966,10 +970,561 @@
           "vor",
           "aufheben"
         ]
+      }
+    },
+    {
+      "id": "3-2",
+      "welt": 3,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 1,
+        "y": 4,
+        "blick": "oben"
       },
+      "muscheln": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 3
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "baustein"
+      ],
+      "maxKarten": 9,
       "tipp": {
-        "de": "Zu jeder Muschel ist es gleich weit. Bau dir einen Baustein für „hinfahren und aufheben“.",
-        "en": "Every shell is the same distance away. Build a block for “drive there and pick up”."
+        "de": "Fahren, aufheben, drehen – und das dreimal. Pack es in deinen Baustein.",
+        "en": "Drive, pick up, turn – three times. Put it into your block."
+      },
+      "muster": {
+        "haupt": [
+          "baustein",
+          "baustein",
+          "baustein"
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "rechts",
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "3-3",
+      "welt": 3,
+      "breite": 7,
+      "hoehe": 7,
+      "start": {
+        "x": 0,
+        "y": 6,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "baustein"
+      ],
+      "maxKarten": 13,
+      "tipp": {
+        "de": "Eine Schlangenlinie. Mal biegt der Roboter rechts ab, mal links. Was bleibt immer gleich?",
+        "en": "A wiggly line. Sometimes the robot turns right, sometimes left. What always stays the same?"
+      },
+      "muster": {
+        "haupt": [
+          "baustein",
+          "rechts",
+          "baustein",
+          "rechts",
+          "baustein",
+          "links",
+          "baustein"
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "vor",
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "3-4",
+      "welt": 3,
+      "breite": 8,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 7,
+          "y": 0
+        }
+      ],
+      "felsen": [
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh",
+        "baustein"
+      ],
+      "maxKarten": 12,
+      "tipp": {
+        "de": "Zwei Treppen mit einem flachen Stück dazwischen. Bau einen Baustein für eine Stufe.",
+        "en": "Two staircases with a flat bit in between. Build a block for one step."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 3,
+            "befehle": [
+              "baustein"
+            ]
+          },
+          {
+            "wdh": 2,
+            "befehle": [
+              "vor"
+            ]
+          },
+          {
+            "wdh": 2,
+            "befehle": [
+              "baustein"
+            ]
+          },
+          "aufheben"
+        ],
+        "baustein": [
+          "vor",
+          "links",
+          "vor",
+          "rechts"
+        ]
+      }
+    },
+    {
+      "id": "3-5",
+      "welt": 3,
+      "breite": 7,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
+      ],
+      "felsen": [
+        {
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh",
+        "baustein"
+      ],
+      "maxKarten": 12,
+      "tipp": {
+        "de": "Auf jeder Stufe liegt eine Muschel. Dein Baustein ist eine Stufe mit Aufheben.",
+        "en": "There is a shell on every step. Your block is one step with picking up."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 2,
+            "befehle": [
+              "baustein",
+              "baustein",
+              "vor",
+              "vor"
+            ]
+          }
+        ],
+        "baustein": [
+          "vor",
+          "links",
+          "aufheben",
+          "vor",
+          "rechts"
+        ]
+      }
+    },
+    {
+      "id": "3-6",
+      "welt": 3,
+      "breite": 7,
+      "hoehe": 7,
+      "start": {
+        "x": 0,
+        "y": 6,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh",
+        "baustein"
+      ],
+      "maxKarten": 13,
+      "tipp": {
+        "de": "Zwei kleine Runden. Was macht der Roboter an jeder Muschel-Ecke? Das ist dein Baustein.",
+        "en": "Two small rounds. What does the robot do at every shell corner? That is your block."
+      },
+      "muster": {
+        "haupt": [
+          "rechts",
+          "baustein",
+          {
+            "wdh": 2,
+            "befehle": [
+              "vor"
+            ]
+          },
+          {
+            "wdh": 2,
+            "befehle": [
+              "baustein",
+              "links"
+            ]
+          },
+          {
+            "wdh": 3,
+            "befehle": [
+              "baustein"
+            ]
+          }
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "aufheben"
+        ]
+      }
+    },
+    {
+      "id": "3-7",
+      "welt": 3,
+      "breite": 7,
+      "hoehe": 7,
+      "start": {
+        "x": 0,
+        "y": 6,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "baustein"
+      ],
+      "maxKarten": 11,
+      "tipp": {
+        "de": "Schau genau zu: Was macht der Roboter, wenn er bei einer Muschel ankommt?",
+        "en": "Watch closely: what does the robot do when it reaches a shell?"
+      },
+      "muster": {
+        "haupt": [
+          "baustein",
+          "links",
+          "baustein",
+          "rechts",
+          "baustein"
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "vor",
+          "aufheben"
+        ]
+      },
+      "vorgabe": {
+        "haupt": [
+          "baustein",
+          "links",
+          "baustein",
+          "rechts",
+          "baustein"
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "vor"
+        ]
+      }
+    },
+    {
+      "id": "3-8",
+      "welt": 3,
+      "breite": 7,
+      "hoehe": 5,
+      "start": {
+        "x": 0,
+        "y": 4,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh",
+        "baustein"
+      ],
+      "maxKarten": 11,
+      "tipp": {
+        "de": "Der große Riff-Kurs! Fünf Muscheln, immer gleich weit. Baustein und Kasten helfen dir.",
+        "en": "The big reef course! Five shells, always the same distance. Your block and a box will help."
+      },
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 2,
+            "befehle": [
+              "baustein",
+              "rechts"
+            ]
+          },
+          {
+            "wdh": 3,
+            "befehle": [
+              "baustein",
+              "links"
+            ]
+          }
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "vor",
+          "aufheben"
+        ]
       }
     }
   ]
