@@ -1,0 +1,104 @@
+// Muschelcode – Spielfeld zeichnen und den Roboter bewegen (nur Darstellung, keine Spielregeln).
+import { ROBOTER_SVG, MUSCHEL, FELS } from './symbole.js?v=1';
+import { feld } from './interpreter.js?v=1';
+
+const WINKEL = { oben: 0, rechts: 90, unten: 180, links: 270 };
+
+export class Spielfeld {
+  constructor(el, bereich) {
+    this.el = el;
+    this.bereich = bereich;
+    this.zelle = 80;
+    this.level = null;
+    new ResizeObserver(() => this.passe()).observe(bereich);
+  }
+
+  zeige(level) {
+    this.level = level;
+    this.el.replaceChildren();
+    this.el.style.setProperty('--breite', level.breite);
+    this.el.style.setProperty('--hoehe', level.hoehe);
+    const felsen = new Set((level.felsen ?? []).map((f) => feld(f.x, f.y)));
+    this.muschelEls = new Map();
+    for (let y = 0; y < level.hoehe; y++) {
+      for (let x = 0; x < level.breite; x++) {
+        const z = document.createElement('div');
+        z.className = 'zelle';
+        const k = feld(x, y);
+        if (felsen.has(k)) {
+          z.classList.add('fels');
+          z.textContent = FELS;
+        }
+        if (x === level.start.x && y === level.start.y) z.classList.add('start');
+        this.el.append(z);
+      }
+    }
+    for (const m of level.muscheln) {
+      const zelle = this.el.children[m.y * level.breite + m.x];
+      const s = document.createElement('span');
+      s.className = 'muschel';
+      s.textContent = MUSCHEL;
+      zelle.append(s);
+      this.muschelEls.set(feld(m.x, m.y), s);
+    }
+    this.roboter = document.createElement('div');
+    this.roboter.className = 'roboter';
+    this.roboter.innerHTML = `<div class="roboter-huelle">${ROBOTER_SVG}</div>`;
+    this.huelle = this.roboter.firstElementChild;
+    this.el.append(this.roboter);
+    this.setzeZurueck();
+    this.passe();
+  }
+
+  /** Zellgröße an den freien Platz anpassen (Quer- und Hochformat). */
+  passe() {
+    if (!this.level) return;
+    const r = this.bereich.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    const rand = 8;
+    const z = Math.floor(Math.min((r.width - rand) / this.level.breite, (r.height - rand) / this.level.hoehe));
+    this.zelle = Math.max(36, Math.min(150, z));
+    this.el.style.setProperty('--zelle', `${this.zelle}px`);
+    this.setzeRoboter(true);
+  }
+
+  /** Roboter auf Start, alle Muscheln wieder da. */
+  setzeZurueck() {
+    const s = this.level.start;
+    this.x = s.x;
+    this.y = s.y;
+    this.winkel = WINKEL[s.blick];
+    for (const el of this.muschelEls.values()) el.classList.remove('weg');
+    this.setzeRoboter(true);
+  }
+
+  /** Zustand aus dem Interpreter anzeigen (Momentaufnahme nach einem Schritt). */
+  zeigeZustand(z) {
+    this.x = z.x;
+    this.y = z.y;
+    // Immer den kurzen Weg drehen (sonst dreht er von 270° auf 0° einmal rückwärts herum).
+    const ziel = WINKEL[z.blick];
+    const jetzt = ((this.winkel % 360) + 360) % 360;
+    this.winkel += ((ziel - jetzt + 540) % 360) - 180;
+    const liegen = new Set(z.muscheln);
+    for (const [k, el] of this.muschelEls) el.classList.toggle('weg', !liegen.has(k));
+    this.setzeRoboter(false);
+  }
+
+  /** Kleiner Ruck: gegen Felsen/Rand gestoßen oder keine Muschel da. */
+  stoss() {
+    this.huelle.classList.remove('stoss');
+    void this.huelle.offsetWidth; // Animation neu starten
+    this.huelle.classList.add('stoss');
+  }
+
+  setzeRoboter(sofort) {
+    if (!this.roboter) return;
+    this.roboter.classList.toggle('sofort', sofort);
+    this.roboter.style.transform = `translate(${this.x * this.zelle}px, ${this.y * this.zelle}px) rotate(${this.winkel}deg)`;
+    if (sofort) {
+      void this.roboter.offsetWidth;
+      this.roboter.classList.remove('sofort');
+    }
+  }
+}
