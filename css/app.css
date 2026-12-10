@@ -75,7 +75,10 @@ body {
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, var(--wasser-oben) 0%, var(--wasser-mitte) 45%, var(--wasser-tief) 85%, var(--wasser-grund) 100%);
+  /* Riff-Rahmen mit versteckten Programmier-Details ({ } aus Seegras, 1 0 1 aus Blasen, Kiesel-Pfeil, Seestern ↻).
+     Bild aus ChatGPT (LICENSES.md); darunter der Verlauf als Ersatz, falls das Bild nicht lädt. */
+  background: url('../img/hintergrund-quer.webp') center bottom / cover no-repeat,
+    linear-gradient(180deg, var(--wasser-oben) 0%, var(--wasser-mitte) 100%);
   background-color: var(--wasser-mitte);
   touch-action: manipulation;          /* kein Doppeltipp-Zoom */
   -webkit-user-select: none;
@@ -84,6 +87,9 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+@media (orientation: portrait) {
+  body { background-image: url('../img/hintergrund-hoch.webp'), linear-gradient(180deg, var(--wasser-oben) 0%, var(--wasser-mitte) 100%); }
 }
 
 ::selection { background: var(--ziel); color: var(--navy); }
@@ -243,6 +249,7 @@ button.link-btn { background: none; border: 0; padding: 8px 4px; text-decoration
   overflow: hidden;
   border: 3px solid var(--navy);
   background: var(--feld);
+  box-shadow: 0 6px 22px rgba(11, 49, 85, 0.22); /* hebt das Spielfeld vom Riff-Hintergrund ab */
 }
 .zelle {
   border: 1px solid var(--feld-linie);
@@ -497,3 +504,13 @@ html:has(body.doc-page) { overflow: auto; height: auto; }
   .roboter-huelle.stoss { animation: none; }
   .zelle .muschel { transition-duration: 0.12s; }
 }
+
+/* ---------- Riff scheint durch (Milchglas) ---------- */
+/* Panels, Welt-Kästen und Statuszeile leicht durchscheinend, damit der Riff-Hintergrund auch quer sichtbar bleibt.
+   Text bleibt gut lesbar, weil der Hintergrund in der Mitte sehr hell ist (Kontrast gemessen). */
+:root { --panel: rgba(255, 255, 255, 0.72); }
+.block, .status, .welt, .anleitung li, .start-links .link-btn {
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  backdrop-filter: blur(6px) saturate(1.1);
+}
+.status { background: rgba(255, 255, 255, 0.86); } /* Statuszeile deckender: blaue/rote Meldungen bleiben auch über dunklen Riffstellen ≥ 4,5:1 */

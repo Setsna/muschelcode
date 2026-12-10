@@ -7,11 +7,11 @@
 //
 // Baustein (Welt 3, 10.12.2026): eigene Leiste „Mein Baustein“ mit einfachen Karten. Die Karte „Baustein“
 // im Programm (auch in einem Kasten) führt ihn aus. Im Baustein keine Baustein-Karte und kein Kasten.
-import { t, getLang, onLangChange } from './i18n.js?v=3';
-import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=3';
-import { kuerzesteFolge } from './loeser.js?v=3';
-import { Spielfeld } from './spielfeld.js?v=3';
-import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=3';
+import { t, getLang, onLangChange } from './i18n.js?v=4';
+import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=4';
+import { kuerzesteFolge } from './loeser.js?v=4';
+import { Spielfeld } from './spielfeld.js?v=4';
+import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=4';
 
 const LANGSAM = matchMedia('(prefers-reduced-motion: reduce)');
 const takt = () => (LANGSAM.matches ? 250 : 550);

@@ -1,7 +1,7 @@
 // Muschelcode – Spielfeld zeichnen und den Roboter bewegen (nur Darstellung, keine Spielregeln).
-import { BILD, bild } from './symbole.js?v=3';
-import { feld } from './interpreter.js?v=3';
-import { t, onLangChange } from './i18n.js?v=3';
+import { BILD, bild } from './symbole.js?v=4';
+import { feld } from './interpreter.js?v=4';
+import { t, onLangChange } from './i18n.js?v=4';
 
 const WINKEL = { oben: 0, rechts: 90, unten: 180, links: 270 };
 
