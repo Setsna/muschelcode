@@ -1,8 +1,8 @@
 // Muschelcode – Start der App: Sprache, Level-Übersicht, Navigation, Gestensperre.
 // Nichts wird gespeichert (kein localStorage, keine Cookies). Neuladen = Neustart.
-import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=1';
-import { ladeLevel } from './level.js?v=1';
-import { Spiel } from './spiel.js?v=1';
+import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=2';
+import { ladeLevel } from './level.js?v=2';
+import { Spiel } from './spiel.js?v=2';
 
 initLang();
 applyStatic();
@@ -10,6 +10,7 @@ applyStatic();
 const screens = {
   start: document.getElementById('screen-start'),
   spiel: document.getElementById('screen-spiel'),
+  info: document.getElementById('screen-info'),
 };
 const homeBtn = document.querySelector('.topbar [data-action="home"]');
 const titelEl = document.querySelector('[data-role="titel"]');
@@ -94,6 +95,10 @@ function zeichneUebersicht() {
 
 document.querySelector('.topbar [data-action="lang"]').addEventListener('click', toggleLang);
 homeBtn.addEventListener('click', zeigeStart);
+document.querySelector('[data-action="info"]').addEventListener('click', () => {
+  screens.info.querySelector('.info-scroll').scrollTop = 0;
+  zeigeScreen('info');
+});
 onLangChange(() => { zeichneUebersicht(); schreibeTitel(); });
 
 ladeLevel()
@@ -116,7 +121,7 @@ for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
 }
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-document.addEventListener('selectstart', (e) => e.preventDefault());
+document.addEventListener('selectstart', (e) => { if (!e.target.closest?.('.info')) e.preventDefault(); });
 document.addEventListener('dragstart', (e) => e.preventDefault());
 // Die Seite scrollt nie: Wischen wird überall abgefangen – außer mit einem Finger in Listen (.scroll-y)
 document.addEventListener('touchmove', (e) => {

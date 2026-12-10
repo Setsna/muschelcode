@@ -7,11 +7,11 @@
 //
 // Baustein (Welt 3, 10.12.2026): eigene Leiste „Mein Baustein“ mit einfachen Karten. Die Karte „Baustein“
 // im Programm (auch in einem Kasten) führt ihn aus. Im Baustein keine Baustein-Karte und kein Kasten.
-import { t, getLang, onLangChange } from './i18n.js?v=1';
-import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=1';
-import { kuerzesteFolge } from './loeser.js?v=1';
-import { Spielfeld } from './spielfeld.js?v=1';
-import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=1';
+import { t, getLang, onLangChange } from './i18n.js?v=2';
+import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=2';
+import { kuerzesteFolge } from './loeser.js?v=2';
+import { Spielfeld } from './spielfeld.js?v=2';
+import { BEFEHL_SYMBOL, BILD, bild } from './symbole.js?v=2';
 
 const LANGSAM = matchMedia('(prefers-reduced-motion: reduce)');
 const takt = () => (LANGSAM.matches ? 250 : 550);
@@ -132,7 +132,7 @@ export class Spiel {
 
   /** Eine Karte im Programm. pfad = Schlüssel für die Markierung beim Ablauf. */
   karteEl(b, pfad, nr, onWeg) {
-    const k = knopf('karte', BEFEHL_SYMBOL[b], t('karte.entfernen', { nr, befehl: t(`befehl.${b}`) }), onWeg);
+    const k = knopf('karte', BEFEHL_SYMBOL[b], t('karte.entfernen', { nr, befehl: t(`befehl.${b}`).replace(/­/g, '') }), onWeg); // weiche Trennstriche nicht vorlesen
     k.dataset.befehl = b;
     k.dataset.pfad = pfad;
     const li = document.createElement('li');
