@@ -412,3 +412,21 @@ main { flex: 1; min-height: 0; display: flex; }
   .spielfeld-bereich { flex: 1 1 0; }
   .block-programm .programm { min-height: 150px; max-height: 300px; }
 }
+
+/* ---------- Baustein (Welt 3): eigene Leiste „Mein Baustein“ ---------- */
+.karte[data-befehl="baustein"] { color: #9c2a6b; }          /* Magenta, 7,1:1 auf Weiß */
+.block-baustein { border: 3px solid #9c2a6b; background: #fcecf4; }
+.block-baustein.ziel { box-shadow: 0 0 0 4px #fff4cf, 0 0 0 6px var(--navy); }
+.block-baustein .block-titel { display: flex; align-items: center; gap: 6px; color: #9c2a6b; }
+.block-symbol { width: 24px; height: 24px; }
+.block-baustein .programm { min-height: 64px; }
+
+/* Nicht mitten im Wort trennen – nur an Leerzeichen und weichen Trennstellen (&shy; in den Texten) */
+.karte-text { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; }
+/* 6 Befehlskarten (Welt 3): etwas kompakter, damit alles in eine Zeile passt und das Programm Platz behält */
+.palette:has(> :nth-child(6)) { gap: 6px; }
+.palette:has(> :nth-child(6)) .karte { min-height: 82px; padding: 4px 2px; }
+.palette:has(> :nth-child(6)) .karte svg { width: 38px; height: 38px; }
+.palette:has(> :nth-child(6)) .karte-text { font-size: 13px; }
+.zahl { min-height: 48px; }
+.kasten-weg { width: 44px; height: 44px; }

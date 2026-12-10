@@ -117,7 +117,7 @@ export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {})
           schritte.push({ pfad, aufruf, befehl: b, zustand: momentaufnahme(z), fehler });
           return true;
         }
-        if (lauf(baustein, ['baustein'], pfad, null)) return true;
+        if (lauf(baustein, ['baustein'], pfad, runde)) return true; // Runde der Wiederholung, in der die Baustein-Karte liegt
         continue;
       }
       if (schritte.length >= maxSchritte) {

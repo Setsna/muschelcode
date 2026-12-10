@@ -4,6 +4,9 @@
 // Wiederholung (Entscheidung 10.12.2026, „Variante A: Kasten“): Die Karte „wiederhole“ legt einen Kasten
 // n× [ … ] ins Programm. Neue Karten landen dort, wo das gelbe + leuchtet (Programm oder Kasten).
 // Kein Kasten im Kasten. Im Interpreter-Format: { wdh: n, befehle: [...] }.
+//
+// Baustein (Welt 3, 10.12.2026): eigene Leiste „Mein Baustein“ mit einfachen Karten. Die Karte „Baustein“
+// im Programm (auch in einem Kasten) führt ihn aus. Im Baustein keine Baustein-Karte und kein Kasten.
 import { t, getLang, onLangChange } from './i18n.js?v=1';
 import { ausfuehren, kartenZahl, AKTIONEN, istWdh, WDH_MIN, WDH_MAX } from './interpreter.js?v=1';
 import { kuerzesteFolge } from './loeser.js?v=1';
@@ -56,6 +59,8 @@ export class Spiel {
   }
 
   get mitWdh() { return this.level.befehle.includes('wdh'); }
+  get mitBaustein() { return this.level.befehle.includes('baustein'); }
+  get mitKonzept() { return this.mitWdh || this.mitBaustein; }
 
   /** Level öffnen. naechsteId = id des folgenden Levels oder null. */
   oeffne(level, naechsteId) {
@@ -64,10 +69,12 @@ export class Spiel {
     this.naechsteId = naechsteId;
     this.kuerzeste = kuerzesteFolge(level);
     this.haupt = [];
-    this.ziel = this.haupt; // wohin neue Karten kommen
+    this.baustein = [];
+    this.ziel = this.haupt; // wohin neue Karten kommen: this.haupt, ein Kasten (box.befehle) oder this.baustein
     this.markiert = null;
     this.spielfeld.zeige(level);
     this.$('spielfeld').setAttribute('aria-label', t('spielfeld.aria'));
+    this.$('baustein-block').hidden = !this.mitBaustein;
     this.zeichnePalette();
     this.zeichneProgramm();
     this.modus = 'bereit';
@@ -83,11 +90,14 @@ export class Spiel {
   // ---------- Programm-Modell ----------
   /** Programm im Format des Interpreters. */
   programm() {
-    return { haupt: this.haupt.map((b) => (istWdh(b) ? { wdh: b.wdh, befehle: [...b.befehle] } : b)) };
+    return {
+      haupt: this.haupt.map((b) => (istWdh(b) ? { wdh: b.wdh, befehle: [...b.befehle] } : b)),
+      baustein: [...this.baustein],
+    };
   }
 
   karten() {
-    return kartenZahl({ haupt: this.haupt });
+    return kartenZahl({ haupt: this.haupt, baustein: this.baustein });
   }
 
   istLeer() { return this.karten() === 0; }
@@ -99,6 +109,7 @@ export class Spiel {
     p.replaceChildren();
     const arten = AKTIONEN.filter((x) => this.level.befehle.includes(x));
     if (this.mitWdh) arten.push('wdh');
+    if (this.mitBaustein) arten.push('baustein');
     for (const b of arten) {
       const k = knopf('karte', `${BEFEHL_SYMBOL[b]}<span class="karte-text"></span>`, null, () => this.hinzu(b));
       k.dataset.befehl = b;
@@ -112,8 +123,8 @@ export class Spiel {
     for (const k of this.$('palette').children) {
       const b = k.dataset.befehl;
       k.querySelector('.karte-text').textContent = t(`befehl.${b}`);
-      // Kein Kasten im Kasten
-      k.disabled = voll || (b === 'wdh' && this.ziel !== this.haupt);
+      // Kein Kasten im Kasten oder im Baustein; der Baustein ruft sich nicht selbst auf
+      k.disabled = voll || (b === 'wdh' && this.ziel !== this.haupt) || (b === 'baustein' && this.ziel === this.baustein);
     }
   }
 
@@ -162,12 +173,21 @@ export class Spiel {
   zeichneProgramm() {
     const liste = this.$('programm');
     liste.replaceChildren();
-    liste.classList.toggle('ziel', this.mitWdh && this.ziel === this.haupt);
+    liste.classList.toggle('ziel', this.mitKonzept && this.ziel === this.haupt);
     this.haupt.forEach((b, i) => {
       if (istWdh(b)) liste.append(this.kastenEl(b, i));
       else liste.append(this.karteEl(b, String(i), i + 1, () => this.entferne(this.haupt, i)));
     });
     liste.append(this.platzEl(this.haupt));
+
+    if (this.mitBaustein) {
+      const bl = this.$('baustein');
+      bl.replaceChildren();
+      bl.classList.toggle('ziel', this.ziel === this.baustein);
+      this.baustein.forEach((b, k) => bl.append(this.karteEl(b, `B.${k}`, k + 1, () => this.entferne(this.baustein, k))));
+      bl.append(this.platzEl(this.baustein));
+      this.$('baustein-block').classList.toggle('ziel', this.ziel === this.baustein);
+    }
 
     const z = this.$('zaehler');
     z.textContent = t('spiel.zaehler', { n: this.karten(), max: this.level.maxKarten });
@@ -192,7 +212,10 @@ export class Spiel {
       this.bearbeite(() => { this.haupt.push(box); this.ziel = box.befehle; }, 'spiel.kastenNeu');
       return;
     }
-    this.bearbeite(() => this.ziel.push(b), this.istVollNach(1) ? 'spiel.voll' : 'spiel.bereit');
+    if (b === 'baustein' && this.ziel === this.baustein) return;
+    let status = this.istVollNach(1) ? 'spiel.voll' : 'spiel.bereit';
+    if (b === 'baustein' && this.baustein.length === 0) status = 'spiel.bausteinLeer';
+    this.bearbeite(() => this.ziel.push(b), status);
   }
 
   istVollNach(neu) { return this.karten() + neu >= this.level.maxKarten; }
@@ -208,7 +231,8 @@ export class Spiel {
 
   waehleZiel(liste) {
     if (this.modus === 'laeuft' || this.ziel === liste) return;
-    this.bearbeite(() => { this.ziel = liste; }, liste === this.haupt ? 'spiel.zielProgramm' : 'spiel.zielWdh');
+    const status = liste === this.haupt ? 'spiel.zielProgramm' : liste === this.baustein ? 'spiel.zielBaustein' : 'spiel.zielWdh';
+    this.bearbeite(() => { this.ziel = liste; }, status);
   }
 
   zaehle(box) {
@@ -221,11 +245,15 @@ export class Spiel {
     if (this.istLeer()) return;
     this.bearbeite(() => {
       this.haupt.length = 0;
+      this.baustein.length = 0;
       this.ziel = this.haupt;
     }, this.startHinweis());
   }
 
-  startHinweis() { return this.mitWdh ? 'spiel.anleitungWdh' : 'spiel.anleitung'; }
+  startHinweis() {
+    if (this.mitBaustein) return 'spiel.anleitungBaustein';
+    return this.mitWdh ? 'spiel.anleitungWdh' : 'spiel.anleitung';
+  }
 
   // ---------- Ausführen ----------
   start() {
@@ -269,14 +297,16 @@ export class Spiel {
     if (this.naechster >= this.lauf.schritte.length) return; // letzter Schritt war schon dran
     const nr = this.naechster++;
     const s = this.zeigeSchritt(nr);
-    if (s.runde) this.setzeStatus('spiel.schrittInfoRunde', { nr: nr + 1, befehl: `befehl.${s.befehl}`, r: s.runde.nr, von: s.runde.von });
-    else this.setzeStatus('spiel.schrittInfo', { nr: nr + 1, befehl: `befehl.${s.befehl}` });
+    const p = { nr: nr + 1, befehl: `befehl.${s.befehl}` };
+    const imBaustein = s.pfad[0] === 'baustein';
+    if (s.runde) this.setzeStatus(imBaustein ? 'spiel.schrittInfoBausteinRunde' : 'spiel.schrittInfoRunde', { ...p, r: s.runde.nr, von: s.runde.von });
+    else this.setzeStatus(imBaustein ? 'spiel.schrittInfoBaustein' : 'spiel.schrittInfo', p);
     if (s.fehler || this.naechster >= this.lauf.schritte.length) this.spaeter(() => this.beende(), takt());
   }
 
   zeigeSchritt(i) {
     const s = this.lauf.schritte[i];
-    this.markiere({ pfad: s.pfad, art: s.fehler ? 'fehler' : 'aktiv', runde: s.runde ?? null });
+    this.markiere({ pfad: s.pfad, aufruf: s.aufruf ?? null, art: s.fehler ? 'fehler' : 'aktiv', runde: s.runde ?? null });
     if (s.fehler) this.spielfeld.stoss();
     else this.spielfeld.zeigeZustand(s.zustand);
     return s;
@@ -297,8 +327,8 @@ export class Spiel {
   zeigeErfolg() {
     const n = this.karten();
     let key;
-    if (this.mitWdh) {
-      // Kürzeste Lösung MIT Wiederholung kennen wir erst ab Etappe 4 – darum nur „weniger?“, wenn die Musterlösung kürzer ist.
+    if (this.mitKonzept) {
+      // Kürzeste Lösung MIT Wiederholung/Baustein kennen wir erst ab Etappe 4 – darum nur „weniger?“, wenn die Musterlösung kürzer ist.
       const muster = this.level.muster ? kartenZahl(this.level.muster) : Infinity;
       key = n > muster ? 'erfolg.kuerzer' : 'erfolg.gut';
     } else {
@@ -333,8 +363,10 @@ export class Spiel {
   }
 
   /**
-   * Laufende (oder fehlerhafte) Karte markieren. pfad vom Interpreter: ['haupt', i] oder ['haupt', i, j].
-   * ['haupt', i, j] = Karte j im Kasten i.
+   * Laufende (oder fehlerhafte) Karte markieren. pfad vom Interpreter:
+   *   ['haupt', i]      Karte i im Programm
+   *   ['haupt', i, j]   Karte j im Kasten i
+   *   ['baustein', k]   Karte k in „Mein Baustein“; aufruf = pfad der Baustein-Karte, die gerade läuft
    */
   markiere(m) {
     this.markiert = m;
@@ -345,12 +377,17 @@ export class Spiel {
       if (box) el.textContent = t('wdh.anzahl', { n: box.wdh });
     }
     if (!m) return;
-    const [, i, j] = m.pfad;
-    const el = this.screen.querySelector(`.spiel-panel .karte[data-pfad="${j === undefined ? i : `${i}.${j}`}"]`);
-    if (el) {
-      el.classList.add(m.art);
+    const schluessel = (p) => (p[0] === 'baustein' ? `B.${p[1]}` : p[2] === undefined ? String(p[1]) : `${p[1]}.${p[2]}`);
+    const setze = (p, art) => {
+      const el = this.screen.querySelector(`.spiel-panel .karte[data-pfad="${schluessel(p)}"]`);
+      if (!el) return;
+      el.classList.add(art);
       el.scrollIntoView({ block: 'nearest' });
-    }
+    };
+    setze(m.pfad, m.art);
+    if (m.aufruf) setze(m.aufruf, 'aktiv'); // die Baustein-Karte im Programm leuchtet mit
+    const ort = m.aufruf ?? m.pfad; // liegt die laufende Karte (oder ihr Aufruf) in einem Kasten?
+    const [, i, j] = ort[0] === 'haupt' ? ort : [];
     if (j !== undefined) {
       this.screen.querySelector(`.kasten[data-kasten="${i}"]`)?.classList.add('laeuft');
       if (m.runde) {

@@ -1,5 +1,5 @@
 {
-  "hinweis": "Beispiel-Level für Etappe 1–3 (2-x = Test der Wiederholungs-Bedienung). Das richtige Level-Design kommt in Etappe 4. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
+  "hinweis": "Beispiel-Level für Etappe 1–3 (2-x = Test Wiederholung, 3-x = Test Baustein). Das richtige Level-Design kommt in Etappe 4. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
   "level": [
     {
       "id": "1-1",
@@ -198,6 +198,135 @@
       "tipp": {
         "de": "Der Weg ist eine Treppe. Welche Karten wiederholen sich bei jeder Stufe?",
         "en": "The path is a staircase. Which cards repeat on every step?"
+      }
+    },
+    {
+      "id": "3-1",
+      "welt": 3,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "baustein"
+      ],
+      "maxKarten": 8,
+      "muster": {
+        "haupt": [
+          "baustein",
+          "rechts",
+          "baustein",
+          "links",
+          "baustein"
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "aufheben"
+        ]
+      },
+      "tipp": {
+        "de": "Zu jeder Muschel ist es gleich weit. Bau dir einen Baustein für „hinfahren und aufheben“.",
+        "en": "Every shell is the same distance away. Build a block for “drive there and pick up”."
+      }
+    },
+    {
+      "id": "3-2",
+      "welt": 3,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh",
+        "baustein"
+      ],
+      "maxKarten": 6,
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 3,
+            "befehle": [
+              "baustein"
+            ]
+          }
+        ],
+        "baustein": [
+          "vor",
+          "vor",
+          "aufheben",
+          "rechts"
+        ]
+      },
+      "tipp": {
+        "de": "Der Weg ist ein Quadrat. Bau einen Baustein für eine Seite und wiederhole ihn.",
+        "en": "The path is a square. Build a block for one side and repeat it."
       }
     }
   ]

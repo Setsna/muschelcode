@@ -191,3 +191,11 @@ test('Runden-Info: Schritte in einer Wiederholung wissen, welche Runde läuft', 
   const r = lauf([{ wdh: 2, befehle: ['vor'] }, 'aufheben']);
   assert.deepEqual(r.schritte.map((s) => s.runde ?? null), [{ nr: 1, von: 2 }, { nr: 2, von: 2 }, null]);
 });
+
+test('Baustein in einer Wiederholung: Schritte kennen Aufruf und Runde', () => {
+  const r = lauf([{ wdh: 2, befehle: ['baustein'] }, 'aufheben'], ['vor']);
+  assert.equal(r.geschafft, true);
+  assert.deepEqual(r.schritte[1].pfad, ['baustein', 0]);
+  assert.deepEqual(r.schritte[1].aufruf, ['haupt', 0, 0]);
+  assert.deepEqual(r.schritte[1].runde, { nr: 2, von: 2 });
+});
