@@ -8,6 +8,7 @@ export const BEFEHL_SYMBOL = {
   vor: svg(`<path d="M12 20V5M6 10.5 12 4.5l6 6" ${strich}/>`),
   links: svg(`<path d="M16.5 20v-8a5 5 0 0 0-5-5H5.5M9.5 3 5.5 7l4 4" ${strich}/>`),
   rechts: svg(`<path d="M7.5 20v-8a5 5 0 0 1 5-5h6M14.5 3l4 4-4 4" ${strich}/>`),
+  wdh: svg(`<path d="M16.5 3.5 20 7l-3.5 3.5M20 7H9.5A5.5 5.5 0 0 0 4 12.5M7.5 20.5 4 17l3.5-3.5M4 17h10.5a5.5 5.5 0 0 0 5.5-5.5" ${strich}/>`),
   aufheben: svg(`<path d="M12 14V3.5M8 7.5l4-4 4 4M4.5 13.5a7.5 7.5 0 0 0 15 0" ${strich}/>`),
 };
 

@@ -89,6 +89,7 @@ const momentaufnahme = (z) => ({ x: z.x, y: z.y, blick: z.blick, muscheln: [...z
  * }
  * pfad   = wo die Karte liegt, z. B. ['haupt', 2] oder ['haupt', 2, 0] (Karte 0 in der Wiederholung an Platz 2)
  *          oder ['baustein', 1]. aufruf = pfad der Baustein-Karte im Hauptprogramm, die gerade läuft.
+ * runde  = { nr, von } der innersten Wiederholung, in der die Karte liegt (z. B. Runde 2 von 3), sonst fehlt es.
  * zustand = Zustand NACH dem Schritt (bei Fehler: unverändert, Roboter steht noch davor).
  */
 export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {}) {
@@ -100,13 +101,13 @@ export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {})
   let fertig = z.muscheln.size === 0;
 
   // Gibt true zurück, wenn die Ausführung enden soll (geschafft oder Fehler).
-  function lauf(liste, basis, aufruf) {
+  function lauf(liste, basis, aufruf, runde) {
     for (let i = 0; i < liste.length; i++) {
       const b = liste[i];
       const pfad = [...basis, i];
       if (istWdh(b)) {
         for (let r = 0; r < b.wdh; r++) {
-          if (lauf(b.befehle ?? [], pfad, aufruf)) return true;
+          if (lauf(b.befehle ?? [], pfad, aufruf, { nr: r + 1, von: b.wdh })) return true;
         }
         continue;
       }
@@ -116,7 +117,7 @@ export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {})
           schritte.push({ pfad, aufruf, befehl: b, zustand: momentaufnahme(z), fehler });
           return true;
         }
-        if (lauf(baustein, ['baustein'], pfad)) return true;
+        if (lauf(baustein, ['baustein'], pfad, null)) return true;
         continue;
       }
       if (schritte.length >= maxSchritte) {
@@ -126,6 +127,7 @@ export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {})
       const r = schritt(level, z, b);
       const eintrag = { pfad, befehl: b };
       if (aufruf) eintrag.aufruf = aufruf;
+      if (runde) eintrag.runde = runde;
       if (r.fehler) {
         fehler = r.fehler;
         schritte.push({ ...eintrag, zustand: momentaufnahme(z), fehler });
@@ -141,7 +143,7 @@ export function ausfuehren(level, programm, { maxSchritte = MAX_SCHRITTE } = {})
     return false;
   }
 
-  if (!fertig) lauf(haupt, ['haupt'], null);
+  if (!fertig) lauf(haupt, ['haupt'], null, null);
   if (!fehler && !fertig) fehler = 'nichtFertig';
   return { geschafft: !fehler && fertig, fehler, schritte, ende: momentaufnahme(z) };
 }

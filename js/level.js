@@ -34,6 +34,7 @@ export function validiereLevel(level) {
   for (const b of ['vor', 'aufheben']) if (!(level.befehle ?? []).includes(b)) p.push(`Befehl "${b}" fehlt`);
 
   if (!Number.isInteger(level.maxKarten) || level.maxKarten < 1) p.push('maxKarten fehlt');
+  if (level.muster !== undefined && !Array.isArray(level.muster?.haupt)) p.push('muster muss { haupt: [...] } sein');
   if (typeof level.tipp?.de !== 'string' || typeof level.tipp?.en !== 'string') p.push('tipp.de/tipp.en fehlen');
   return p;
 }

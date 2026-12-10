@@ -170,6 +170,8 @@ test('Texte: jeder in index.html und js/ benutzte Schlüssel existiert', async (
     const js = readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8');
     for (const m of js.matchAll(/\bt\('([\w.]+)'/g)) benutzt.add(m[1]);
     for (const m of js.matchAll(/setzeStatus\('([\w.]+)'/g)) benutzt.add(m[1]);
+    // alle übrigen Text-Schlüssel als String im Code (z. B. in Bedingungen)
+    for (const m of js.matchAll(/'((?:spiel|erfolg|ergebnis|btn|wdh|platz|kasten|tipp|level|befehl)\.[\w.]+)'/g)) benutzt.add(m[1]);
   }
   for (const k of benutzt) assert.ok(k in _TEXTS.de, `Schlüssel fehlt: ${k}`);
   // Fehlertexte, die der Interpreter liefern kann
@@ -183,4 +185,9 @@ test('Löser findet die kürzeste Folge', async () => {
   assert.deepEqual(kuerzesteFolge(L), ['vor', 'vor', 'aufheben']);
   const zu = { ...L, felsen: [{ x: 1, y: 2 }, { x: 3, y: 2 }, { x: 2, y: 1 }, { x: 2, y: 3 }] };
   assert.equal(kuerzesteFolge(zu), null); // Muschel ringsum eingemauert
+});
+
+test('Runden-Info: Schritte in einer Wiederholung wissen, welche Runde läuft', () => {
+  const r = lauf([{ wdh: 2, befehle: ['vor'] }, 'aufheben']);
+  assert.deepEqual(r.schritte.map((s) => s.runde ?? null), [{ nr: 1, von: 2 }, { nr: 2, von: 2 }, null]);
 });

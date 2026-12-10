@@ -1,15 +1,29 @@
 {
-  "hinweis": "Beispiel-Level für Etappe 1/2. Das richtige Level-Design kommt in Etappe 4. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
+  "hinweis": "Beispiel-Level für Etappe 1–3 (2-x = Test der Wiederholungs-Bedienung). Das richtige Level-Design kommt in Etappe 4. Format: docs/LEVEL.md. Jede Änderung: node tools/levelpruefer.mjs",
   "level": [
     {
       "id": "1-1",
       "welt": 1,
       "breite": 5,
       "hoehe": 5,
-      "start": { "x": 2, "y": 4, "blick": "oben" },
-      "muscheln": [{ "x": 2, "y": 2 }],
+      "start": {
+        "x": 2,
+        "y": 4,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 2,
+          "y": 2
+        }
+      ],
       "felsen": [],
-      "befehle": ["vor", "links", "rechts", "aufheben"],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben"
+      ],
       "maxKarten": 6,
       "tipp": {
         "de": "Fahr zur Muschel und heb sie auf.",
@@ -21,10 +35,29 @@
       "welt": 1,
       "breite": 5,
       "hoehe": 5,
-      "start": { "x": 1, "y": 4, "blick": "oben" },
-      "muscheln": [{ "x": 3, "y": 2 }],
-      "felsen": [{ "x": 1, "y": 1 }],
-      "befehle": ["vor", "links", "rechts", "aufheben"],
+      "start": {
+        "x": 1,
+        "y": 4,
+        "blick": "oben"
+      },
+      "muscheln": [
+        {
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "felsen": [
+        {
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben"
+      ],
       "maxKarten": 9,
       "tipp": {
         "de": "Irgendwann musst du dich drehen. Wohin schaut der Roboter dann?",
@@ -36,14 +69,135 @@
       "welt": 1,
       "breite": 5,
       "hoehe": 5,
-      "start": { "x": 0, "y": 4, "blick": "rechts" },
-      "muscheln": [{ "x": 4, "y": 1 }],
-      "felsen": [{ "x": 2, "y": 4 }, { "x": 2, "y": 3 }, { "x": 4, "y": 2 }],
-      "befehle": ["vor", "links", "rechts", "aufheben"],
+      "start": {
+        "x": 0,
+        "y": 4,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben"
+      ],
       "maxKarten": 12,
       "tipp": {
         "de": "Die Felsen versperren den geraden Weg. Fahr außen herum.",
         "en": "The rocks block the straight path. Go round them."
+      }
+    },
+    {
+      "id": "2-1",
+      "welt": 2,
+      "breite": 8,
+      "hoehe": 3,
+      "start": {
+        "x": 0,
+        "y": 1,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 7,
+          "y": 1
+        }
+      ],
+      "felsen": [],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 4,
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 7,
+            "befehle": [
+              "vor"
+            ]
+          },
+          "aufheben"
+        ]
+      },
+      "tipp": {
+        "de": "So viele Karten hast du nicht. Lass den Roboter eine Karte mehrmals machen.",
+        "en": "You do not have that many cards. Let the robot do one card several times."
+      }
+    },
+    {
+      "id": "2-2",
+      "welt": 2,
+      "breite": 6,
+      "hoehe": 6,
+      "start": {
+        "x": 0,
+        "y": 5,
+        "blick": "rechts"
+      },
+      "muscheln": [
+        {
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "felsen": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "befehle": [
+        "vor",
+        "links",
+        "rechts",
+        "aufheben",
+        "wdh"
+      ],
+      "maxKarten": 6,
+      "muster": {
+        "haupt": [
+          {
+            "wdh": 4,
+            "befehle": [
+              "vor",
+              "links",
+              "vor",
+              "rechts"
+            ]
+          },
+          "aufheben"
+        ]
+      },
+      "tipp": {
+        "de": "Der Weg ist eine Treppe. Welche Karten wiederholen sich bei jeder Stufe?",
+        "en": "The path is a staircase. Which cards repeat on every step?"
       }
     }
   ]

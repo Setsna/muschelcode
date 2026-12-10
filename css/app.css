@@ -345,3 +345,70 @@ main { flex: 1; min-height: 0; display: flex; }
   .roboter { transition-duration: 0.12s; }
   .roboter-huelle.stoss { animation: none; }
 }
+
+/* ---------- Wiederholung: Kasten im Programm (Entscheidung 10.12.2026) ---------- */
+.karte[data-befehl="wdh"] { color: #6a3fa0; }               /* Wiederholung: lila (7,4:1 auf Weiß) */
+
+/* Das „+“: hier landen neue Karten */
+.platz {
+  font: inherit;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 3px dashed rgba(11, 49, 85, 0.35);
+  background: transparent;
+  color: rgba(11, 49, 85, 0.45);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.platz.aktiv { border-style: solid; border-color: var(--navy); background: #fff4cf; color: var(--navy); }
+.platz:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+/* Kasten im Programm (nimmt eine ganze Zeile ein) */
+.programm > .kasten {
+  flex: 1 1 100%;
+  border: 3px solid #6a3fa0;
+  border-radius: 16px;
+  padding: 6px 8px 8px;
+  background: #f3edfa;
+}
+.kasten.ziel { box-shadow: 0 0 0 4px #fff4cf, 0 0 0 6px var(--navy); }
+.kasten.laeuft { background: #fff4cf; }
+.kasten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.kasten-inhalt { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.kasten-inhalt .karte { width: 64px; min-height: 64px; border-radius: 12px; padding: 4px; }
+.kasten-inhalt .karte svg { width: 40px; height: 40px; }
+.kasten-inhalt .karte.aktiv { background: var(--aktiv); box-shadow: 0 0 0 4px var(--aktiv); }
+.kasten-inhalt .karte.fehler { background: #f9d5d2; box-shadow: 0 0 0 4px var(--fehler); }
+.kasten-weg {
+  font: inherit; font-size: 20px; width: 48px; height: 48px; border-radius: 999px;
+  border: 2px solid rgba(11, 49, 85, 0.25); background: var(--weiss); color: var(--navy); cursor: pointer;
+}
+
+/* Anzahl-Knopf „3×“ im Kasten */
+.zahl {
+  font: inherit; font-size: 22px; font-weight: 700;
+  min-height: 52px; min-width: 96px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 999px; border: 3px solid #6a3fa0; background: var(--weiss); color: #6a3fa0; cursor: pointer;
+  touch-action: manipulation;
+}
+.zahl svg { width: 26px; height: 26px; }
+.zahl:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+
+/* Befehlskarten teilen sich eine Zeile (bis 5 Karten), damit für das Programm Höhe bleibt */
+.palette { flex-wrap: nowrap; }
+.palette .karte { flex: 1 1 0; width: auto; min-width: 0; max-width: 104px; }
+.screen-spiel.laeuft .zahl, .screen-spiel.laeuft .platz, .screen-spiel.laeuft .kasten { pointer-events: none; }
+.karte-text { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+
+/* Hochformat: Panel nimmt sich, was es braucht; das Spielfeld bekommt den Rest */
+@media (orientation: portrait) {
+  .spiel-panel { flex: 0 0 auto; }
+  .spielfeld-bereich { flex: 1 1 0; }
+  .block-programm .programm { min-height: 150px; max-height: 300px; }
+}
