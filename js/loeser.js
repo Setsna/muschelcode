@@ -1,6 +1,6 @@
 // Muschelcode – Löser: kürzeste Befehlsfolge OHNE Wiederholung/Baustein (Breitensuche über die Zustände).
 // Genutzt vom Prüfskript (tools/levelpruefer.mjs) und im Spiel für „Geht's auch mit weniger Karten?“.
-import { schritt, startZustand, AKTIONEN } from './interpreter.js?v=4';
+import { schritt, startZustand, AKTIONEN } from './interpreter.js?v=5';
 
 const schluessel = (z) => `${z.x},${z.y},${z.blick},${[...z.muscheln].sort().join(';')}`;
 

@@ -514,3 +514,28 @@ html:has(body.doc-page) { overflow: auto; height: auto; }
   backdrop-filter: blur(6px) saturate(1.1);
 }
 .status { background: rgba(255, 255, 255, 0.86); } /* Statuszeile deckender: blaue/rote Meldungen bleiben auch über dunklen Riffstellen ≥ 4,5:1 */
+
+/* ---------- Niedrige Querformat-Höhen (iPad mit Safari-Leisten, iPad mini) ---------- */
+/* Fund Ingo 11.12.2026: Das „+“ ragte aus dem Programmfeld in „Mein Baustein“. Das Programm scrollt jetzt
+   innen, statt überzuquellen, und das Panel wird bei wenig Höhe kompakter. Notfalls scrollt das ganze Panel. */
+.block-programm { min-height: 112px; }
+.block-programm .programm { min-height: 0; }
+.spiel-panel { overflow-y: auto; }
+@media (orientation: landscape) and (max-height: 760px) {
+  .spiel-panel { gap: 8px; }
+  .status { font-size: 17px; min-height: 0; padding: 8px 12px; }
+  .block { padding: 8px 12px 10px; }
+  .block-titel { margin-bottom: 4px; font-size: 17px; }
+  .palette .karte { min-height: 76px; }
+  .palette .karte svg { width: 36px; height: 36px; }
+  .palette:has(> :nth-child(6)) .karte { min-height: 70px; }
+  .palette:has(> :nth-child(6)) .karte svg { width: 32px; height: 32px; }
+  .programm { margin-top: 4px; gap: 6px; }
+  .programm .karte, .kasten-inhalt .karte { width: 56px; min-height: 56px; }
+  .programm .karte svg, .kasten-inhalt .karte svg { width: 34px; height: 34px; }
+  .platz { width: 56px; height: 56px; font-size: 30px; }
+  .block-baustein .programm { min-height: 56px; }
+  .btn-start { min-height: 52px; }
+  .steuerung .btn { min-height: 48px; }
+  .zahl { min-height: 44px; }
+}

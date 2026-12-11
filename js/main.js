@@ -1,8 +1,8 @@
 // Muschelcode – Start der App: Sprache, Level-Übersicht, Navigation, Gestensperre.
 // Nichts wird gespeichert (kein localStorage, keine Cookies). Neuladen = Neustart.
-import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=4';
-import { ladeLevel } from './level.js?v=4';
-import { Spiel } from './spiel.js?v=4';
+import { initLang, applyStatic, toggleLang, onLangChange, t } from './i18n.js?v=5';
+import { ladeLevel } from './level.js?v=5';
+import { Spiel } from './spiel.js?v=5';
 
 initLang();
 applyStatic();

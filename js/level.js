@@ -1,5 +1,5 @@
 // Muschelcode – Level-Daten prüfen und laden. Format: docs/LEVEL.md
-import { RICHTUNGEN, ALLE_BEFEHLE, feld } from './interpreter.js?v=4';
+import { RICHTUNGEN, ALLE_BEFEHLE, feld } from './interpreter.js?v=5';
 
 /** Prüft ein Level auf Formfehler. Rückgabe: Liste von Problemen (leer = in Ordnung). */
 export function validiereLevel(level) {
@@ -53,7 +53,7 @@ export function validiereAlle(levels) {
 }
 
 /** Im Browser: Level laden (relativer Pfad, wie GitHub Pages). */
-export async function ladeLevel(url = 'data/level.json?v=4') {
+export async function ladeLevel(url = 'data/level.json?v=5') {
   const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Level laden: HTTP ${res.status}`);
   const daten = await res.json();
